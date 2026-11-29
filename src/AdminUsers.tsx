@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 
 type Permission = { code: string; name: string }
@@ -48,7 +49,7 @@ export default function AdminUsers() {
 
   useEffect(() => { void load() }, [])
 
-  async function createUser(event: React.FormEvent<HTMLFormElement>) {
+  async function createUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase) return
     setCreating(true)
