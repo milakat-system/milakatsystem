@@ -147,7 +147,7 @@ export default function ModulePage({moduleId}:{moduleId:string}) {
  const isMovement=Boolean(movementNames[moduleId])
  const config=otherConfigs[moduleId]
  const isEmployeeInfo=moduleId==='permanent-info'||moduleId==='contract-info'
- const fields=useMemo(()=>employeeType?(moduleId==='daily'? [...commonEmployee,...nameFields,...commonTail,...(details.daily||[]),{key:'notes',label:'تێبینی',type:'textarea',wide:true}]:[...commonEmployee,...(employeeType==='permanent'?permanentGrade:[]),...nameFields,...commonTail,{key:'notes',label:'تێبینی',type:'textarea',wide:true}]):isMovement?(movementFieldsByModule[moduleId]||movementFields):config?.fields||[],[employeeType,isMovement,config,moduleId])
+ const dailyFields:Field[]=[{key:'main_code',label:'کۆدی سەرەکی',required:true},{key:'full_name',label:'ناوی چواری',required:true},{key:'mother_three_name',label:'ناوی سیانی دایک'},{key:'gender',label:'ڕەگەز',type:'select',options:['نێر','مێ']},{key:'date_of_birth',label:'بەرواری لەدایکبوون',type:'date'},{key:'job_address',label:'ناونیشانی کار'},{key:'family_status',label:'باری خێزانی'},{key:'certificate',label:'بڕوانامە'},{key:'residence_address',label:'ناونیشانی نیشتەجێبوون'},{key:'driver_license_type',label:'جۆری مۆڵەتی شۆفێری'},{key:'appointment_order_no',label:'ژمارەی فەرمانی دامەزراندن'},{key:'appointment_order_date',label:'بەرواری فەرمانی دامەزراندن',type:'date'},{key:'department_name',label:'ناوی فەرمانگە'},{key:'national_card_no',label:'ژمارەی کارتی نیشتمانی'},{key:'family_card_no',label:'ژمارەی خێزانی'},{key:'upn',label:'کۆدی UPN'},{key:'first_start_date',label:'ڕێکەوتی یەکەم دەستبەکاربوون',type:'date'}];\n const fields=useMemo(()=>employeeType?(moduleId==='daily'?dailyFields:[...commonEmployee,...(employeeType==='permanent'?permanentGrade:[]),...nameFields,...commonTail,{key:'notes',label:'تێبینی',type:'textarea',wide:true}]):isMovement?(movementFieldsByModule[moduleId]||movementFields):config?.fields||[],[employeeType,isMovement,config,moduleId])
  const employeeTypeCode=employeeType==='permanent'?'permanent':employeeType==='contract'?'contract':'daily_wage'
  const table=employeeType?'employees':isMovement?'employee_movements':config?.table||'employees'
  async function load() {
@@ -200,11 +200,11 @@ export default function ModulePage({moduleId}:{moduleId:string}) {
     failure=child.error
    }
   } else if(isMovement){
-   values.movement_type=movementNames[moduleId];values.form_data={...extra,...form,full_name:composedName}; if(form.main_code){const d=departments.find(x=>String(x.main_code)===String(form.main_code));if(d)values.department_id=d.id}
+   values.movement_type=movementNames[moduleId];values.form_data={...extra,...form,full_name:composedName}; if(form.main_code){const d=departments.find(x=>String(x.main_code)===String(form.main_code));if(d)values.department_id=d.id} const emp=employees.find(x=>String(x.employee_no)===String(form.employee_no));if(emp)values.employee_id=emp.id; if(!values.employee_id&&moduleId!=='hire-permanent'&&moduleId!=='hire-contract'){setError('فەرمانبەر بە ژمارەی تۆمارکراو نەدۆزرایەوە؛ تکایە ژمارە و کۆدی فەرمانگە بپشکنە.');setSaving(false);return}
    const result=editing?await supabase.from('employee_movements').update(values).eq('id',editing):await supabase.from('employee_movements').insert(values)
    failure=result.error
   } else if(config){
-   values.form_data={...extra,...form}; if(moduleId==='responsibles'&&form.main_code){const d=departments.find(x=>String(x.main_code)===String(form.main_code));if(d)values.department_id=d.id} const result=moduleId==='responsibles'?await supabase.from(config.table as any).upsert(values,{onConflict:'department_id'}):editing?await supabase.from(config.table as any).update(values).eq('id',editing):await supabase.from(config.table as any).insert(values)
+   values.form_data={...extra,...form}; if(moduleId==='responsibles'&&form.main_code){const d=departments.find(x=>String(x.main_code)===String(form.main_code));if(d)values.department_id=d.id} if(moduleId==='unpaid'){const emp=employees.find(x=>String(x.employee_no)===String(form.employee_no));if(emp)values.employee_id=emp.id;else {setError('فەرمانبەر بە ژمارەی نووسراو نەدۆزرایەوە.');setSaving(false);return}} const result=moduleId==='responsibles'?await supabase.from(config.table as any).upsert(values,{onConflict:'department_id'}):editing?await supabase.from(config.table as any).update(values).eq('id',editing):await supabase.from(config.table as any).insert(values)
    failure=result.error
   }
   if(failure)setError('پاشەکەوتکردن سەرکەوتوو نەبوو: '+failure.message)
