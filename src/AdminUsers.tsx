@@ -99,8 +99,8 @@ export default function AdminUsers() {
     {error && <p className="error">{error}</p>}
     <form className="create-user-form" onSubmit={createUser}>
       <div><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ناوی بەکارهێنەر و ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
-      <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="username" minLength={3} maxLength={40} required /></label>
-      <label><span>وشەی نهێنی</span><div className="password-field"><input type={showNewPassword ? "text" : "password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} required /><button className="password-toggle" type="button" onClick={()=>setShowNewPassword(v=>!v)} aria-label={showNewPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showNewPassword ? "شاردنەوە" : "نیشاندان"}>{showNewPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>
+      <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" required /></label>
+      <label><span>وشەی نهێنی</span><div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showNewPassword ? "text" : "password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} required /><button className="password-toggle" type="button" onClick={()=>setShowNewPassword(v=>!v)} aria-label={showNewPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showNewPassword ? "شاردنەوە" : "نیشاندان"}>{showNewPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>
       <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
     </form>
     <div className="admin-layout">
