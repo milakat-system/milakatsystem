@@ -62,3 +62,58 @@
 .refresh-btn{display:inline-flex;align-items:center;gap:7px}
 @media(max-width:850px){.record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.module-toolbar{align-items:stretch;flex-direction:column}.module-toolbar .searchbox{max-width:none;width:100%}.record-grid{grid-template-columns:1fr}.record-grid .wide{grid-column:auto}.form-actions{flex-wrap:wrap}}
+
+/* Official institutional dark login page */
+.login-wrap{
+ min-height:100vh;display:grid;place-items:center;padding:30px 18px;
+ background:radial-gradient(ellipse at 12% 12%,#244a68 0%,transparent 38%),
+ linear-gradient(135deg,#071827 0%,#0c263d 52%,#102f49 100%);
+ position:relative;isolation:isolate;overflow:hidden
+}
+.login-wrap:before,.login-wrap:after{content:"";position:absolute;z-index:-1;border:1px solid #91b5ce20;border-radius:50%;pointer-events:none}
+.login-wrap:before{width:620px;height:620px;left:-240px;top:-290px}
+.login-wrap:after{width:780px;height:780px;right:-400px;bottom:-480px}
+.login-card{
+ width:min(900px,100%);padding:34px 42px 28px;
+ background:linear-gradient(145deg,#142f47f7,#10283df7);
+ border:1px solid #7897ae55;border-radius:22px;
+ box-shadow:0 28px 85px #020b14a8,inset 0 1px #ffffff12;
+ text-align:initial;color:#f1f6fb;backdrop-filter:blur(12px)
+}
+.login-institution{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,1.6fr);align-items:center;gap:30px;direction:ltr}
+.login-emblem-wrap{display:grid;place-items:center;min-height:210px;padding:14px;border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(145deg,#ffffff12,#ffffff05)}
+.login-emblem{display:block;width:min(100%,205px);height:190px;object-fit:contain;filter:drop-shadow(0 8px 15px #0005)}
+.login-institution-text{direction:rtl;text-align:right;border-right:3px solid #c8a45c;padding:4px 19px 4px 0}
+.login-institution-text p{margin:0 0 8px;color:#d7e3ed;font-size:14px;font-weight:600;line-height:1.8}
+.login-institution-text .directorate-name{color:#fff;font-weight:800;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff20}
+.login-institution-text h1{margin:10px 0 0;color:#e3c47d;font-size:25px;line-height:1.7;font-weight:800}
+.login-divider{height:1px;background:linear-gradient(90deg,transparent,#b99555aa,#ffffff30,transparent);margin:27px 0 23px}
+.login-form-area{max-width:470px;margin:0 auto;direction:rtl}
+.login-form-heading{text-align:center;margin-bottom:20px}
+.login-lock-mark{width:43px;height:43px;border-radius:13px;background:#d7b66d18;border:1px solid #d7b66d55;color:#e6c77f;display:grid;place-items:center;margin:0 auto 10px}
+.login-form-heading h2{margin:0 0 5px;color:#f6f8fb;font-size:18px}
+.login-form-heading p{margin:0;color:#aabed0;font-size:11px;line-height:1.8}
+.login-card form{text-align:right;margin-top:0}
+.login-card label{display:block;font-size:12px;color:#d7e3ed;margin:15px 0 7px;font-weight:600}
+.login-card input{width:100%;border:1px solid #547087;background:#0b2032;color:#f5f8fc;border-radius:10px;padding:13px 14px;outline:0;font-size:12px;transition:border-color .18s,box-shadow .18s}
+.login-card input::placeholder{color:#8096a9}
+.login-card input:focus{border-color:#d4b46e;box-shadow:0 0 0 3px #d4b46e20}
+.login-card .password-field input{padding-left:45px}
+.login-card .password-toggle{color:#b7c8d6}
+.login-card .password-toggle:hover{background:#ffffff12;color:#f3d58f}
+.login-submit{margin-top:22px!important;padding:14px 16px!important;border:1px solid #e1c47f!important;background:linear-gradient(110deg,#b18b48,#d5b66f)!important;color:#14283a!important;font-size:13px!important;font-weight:800!important;box-shadow:0 8px 22px #020b1444}
+.login-submit:hover{background:linear-gradient(110deg,#c39c56,#e2c982)!important}
+.login-card .login-foot{border-top:1px solid #ffffff1c;color:#94aabd;margin-top:22px;padding-top:14px;text-align:center;line-height:1.8}
+.login-card .login-error{background:#5a242b55;border:1px solid #b85b65;color:#ffd6d9;border-radius:9px;padding:10px 12px;line-height:1.8}
+@media(max-width:650px){
+ .login-wrap{padding:18px 12px}
+ .login-card{padding:23px 19px 20px;border-radius:17px}
+ .login-institution{grid-template-columns:1fr;gap:17px}
+ .login-emblem-wrap{min-height:118px;width:150px;margin:0 auto;padding:8px}
+ .login-emblem{height:105px;width:125px}
+ .login-institution-text{padding-right:13px}
+ .login-institution-text p{font-size:12px;margin-bottom:5px}
+ .login-institution-text h1{font-size:21px}
+ .login-divider{margin:19px 0}
+ .login-form-area{max-width:none}
+}
