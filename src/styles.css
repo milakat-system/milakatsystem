@@ -117,3 +117,11 @@
  .login-divider{margin:19px 0}
  .login-form-area{max-width:none}
 }
+
+/* Preserve contrast for the official transparent KRG emblem */
+.login-emblem-wrap{
+ background:linear-gradient(145deg,#fffdf8,#eee7d8);
+ border:1px solid #d7bd82;
+ box-shadow:inset 0 1px 0 #ffffff,0 8px 24px #020b1425
+}
+.login-emblem{filter:drop-shadow(0 4px 5px #18212b22)}
