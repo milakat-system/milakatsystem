@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
@@ -39,6 +39,8 @@ export default function App() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const usernameInputRef = useRef<HTMLInputElement>(null)
+  const passwordInputRef = useRef<HTMLInputElement>(null)
   const [newAccountPassword, setNewAccountPassword] = useState('')
   const [showAccountPassword, setShowAccountPassword] = useState(false)
   const [passwordSaving, setPasswordSaving] = useState(false)
@@ -61,6 +63,9 @@ export default function App() {
     void checkRole()
     return () => { active = false }
   }, [user?.id])
+  useEffect(() => {
+    if (!loading && !user) usernameInputRef.current?.focus()
+  }, [loading, user])
   const filtered = useMemo(() => sections.filter(s => s.title.includes(query.trim())), [query])
   async function login(e: FormEvent) {
     e.preventDefault(); setLoginError('')
@@ -104,9 +109,9 @@ export default function App() {
         </div>
         <form onSubmit={login}>
           <label>ناوی بەکارهێنەر</label>
-          <input type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+          <input ref={usernameInputRef} autoFocus type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
           <label>وشەی نهێنی</label>
-          <div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+          <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
           <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
           {loginError && <p className="error login-error">{loginError}</p>}
         </form>
