@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 
 type Permission = { code: string; name: string }
-type AdminUser = { user_id: string; email: string | null; role_code: string | null; permissions: string[] }
+type AdminUser = { user_id: string; username: string | null; role_code: string | null; permissions: string[] }
 type Payload = { users: AdminUser[]; permission_catalog: Permission[] }
 
 const roleNames: Record<string, string> = {
@@ -21,7 +21,7 @@ export default function AdminUsers() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [newEmail, setNewEmail] = useState('')
+  const [newUsername, setNewUsername] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [creating, setCreating] = useState(false)
 
@@ -55,11 +55,11 @@ export default function AdminUsers() {
     setCreating(true)
     setError('')
     setMessage('')
-    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { email: newEmail, password: newPassword } })
+    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { username: newUsername, password: newPassword } })
     if (createError || data?.error) setError(data?.error || 'دروستکردنی هەژمار سەرکەوتوو نەبوو.')
     else {
       setMessage('هەژماری نوێ بە سەرکەوتوویی دروست کرا؛ ڕۆڵی سەرەتایی: بینەر.')
-      setNewEmail('')
+      setNewUsername('')
       setNewPassword('')
       await load()
     }
@@ -96,8 +96,8 @@ export default function AdminUsers() {
     </div>
     {error && <p className="error">{error}</p>}
     <form className="create-user-form" onSubmit={createUser}>
-      <div><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
-      <label><span>ئیمەیڵ</span><input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="user@example.com" required /></label>
+      <div><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ناوی بەکارهێنەر و ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
+      <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="username" minLength={3} maxLength={40} pattern="[^\\s]+" required /></label>
       <label><span>وشەی نهێنی سەرەتایی (لانیکەم ١٢ پیت)</span><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={12} required /></label>
       <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
     </form>
@@ -105,14 +105,14 @@ export default function AdminUsers() {
       <div className="user-list">
         <h3>لیستی بەکارهێنەران</h3>
         {payload.users.map(u => <button key={u.user_id} className={'user-row '+(selectedId===u.user_id?'chosen':'')} onClick={() => choose(u)}>
-          <span className="user-row-email">{u.email || 'بێ ئیمەیڵ'}</span>
+          <span className="user-row-email">{u.username || 'ناوی بەکارهێنەر نییە'}</span>
           <small>{u.role_code === 'system_admin' ? 'سەرپەرشتیاری میلاكات' : roleNames[u.role_code || ''] || 'بێ ڕۆڵ'}</small>
         </button>)}
         {!payload.users.length && <p className="muted">هیچ بەکارهێنەرێک نییە.</p>}
       </div>
       <div className="access-editor">
         {selected ? <>
-          <div className="selected-user"><span className="online-dot" />{selected.email || selected.user_id}</div>
+          <div className="selected-user"><span className="online-dot" />{selected.username || selected.user_id}</div>
           <label className="field-label">ڕۆڵی بەکارهێنەر</label>
           <select value={role} onChange={e => setRole(e.target.value)}>
             <option value="department_manager">بەڕێوەبەری فەرمانگە</option>
