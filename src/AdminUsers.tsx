@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 
@@ -23,6 +24,7 @@ export default function AdminUsers() {
   const [message, setMessage] = useState('')
   const [newUsername, setNewUsername] = useState('')
   const [newPassword, setNewPassword] = useState('')
+  const [showNewPassword, setShowNewPassword] = useState(false)
   const [creating, setCreating] = useState(false)
 
   async function load() {
@@ -98,7 +100,7 @@ export default function AdminUsers() {
     <form className="create-user-form" onSubmit={createUser}>
       <div><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ناوی بەکارهێنەر و ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
       <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="username" minLength={3} maxLength={40} required /></label>
-      <label><span>وشەی نهێنی سەرەتایی (لانیکەم ١٢ پیت)</span><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={12} required /></label>
+      <label><span>وشەی نهێنی سەرەتایی (لانیکەم ١٢ پیت)</span><div className="password-field"><input type={showNewPassword ? "text" : "password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={12} required /><button className="password-toggle" type="button" onClick={()=>setShowNewPassword(v=>!v)} aria-label={showNewPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showNewPassword ? "شاردنەوە" : "نیشاندان"}>{showNewPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>
       <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
     </form>
     <div className="admin-layout">
