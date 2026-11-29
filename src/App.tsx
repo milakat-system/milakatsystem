@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
+import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import AdminUsers from './AdminUsers'
 
@@ -35,6 +35,7 @@ export default function App() {
   const [loginError, setLoginError] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isSystemAdmin, setIsSystemAdmin] = useState(false)
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
@@ -62,7 +63,7 @@ export default function App() {
   }
   async function logout() { await supabase?.auth.signOut(); setPage('dashboard') }
   if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
-  if (!user) return <main className="login-wrap"><section className="login-card"><div className="brand-mark"><ShieldCheck size={34}/></div><p className="eyebrow">بەخێربێیت بۆ</p><h1>سیستەمی میلاكات</h1><p className="muted">سیستەمێکی سەربەخۆ بۆ بەڕێوەبردنی زانیاری فەرمانبەران و دامەزراوەکان</p><form onSubmit={login}><label>ناوی بەکارهێنەر</label><input type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" required/><label>وشەی نهێنی</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" required/><button className="primary full" type="submit">چوونەژوورەوە</button>{loginError && <p className="error">{loginError}</p>}</form><div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div></section></main>
+  if (!user) return <main className="login-wrap"><section className="login-card"><div className="brand-mark"><ShieldCheck size={34}/></div><p className="eyebrow">بەخێربێیت بۆ</p><h1>سیستەمی میلاكات</h1><p className="muted">سیستەمێکی سەربەخۆ بۆ بەڕێوەبردنی زانیاری فەرمانبەران و دامەزراوەکان</p><form onSubmit={login}><label>ناوی بەکارهێنەر</label><input type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" required/><label>وشەی نهێنی</label><div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" required/><button className="password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div><button className="primary full" type="submit">چوونەژوورەوە</button>{loginError && <p className="error">{loginError}</p>}</form><div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div></section></main>
   const selected = sections.find(s => s.id === page)
   const grouped = ['فەرمانبەران','گۆڕانکارییەکان','بەڕێوەبردن','زانیاری و ڕاپۆرت']
   return <div className="app-shell">
