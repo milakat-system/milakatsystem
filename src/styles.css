@@ -146,3 +146,79 @@
  .login-institution-text{padding:4px 8px}
  .login-institution-text p,.login-institution-text .directorate-name,.login-institution-text h1{text-align:center}
 }
+
+
+/* Dark institutional workspace — Milakat */
+:root{
+ color-scheme:dark;
+ --mk-bg:#071521;
+ --mk-panel:#102536;
+ --mk-panel-2:#142d40;
+ --mk-field:#091b2a;
+ --mk-border:#345064;
+ --mk-text:#edf4fa;
+ --mk-muted:#a8bdce;
+ --mk-gold:#d9b86f;
+ --mk-blue:#75b9e8;
+}
+html,body,#root{min-height:100%;background:var(--mk-bg);color:var(--mk-text)}
+body{background:radial-gradient(ellipse at 82% 0%,#17354a 0%,transparent 38%),linear-gradient(145deg,#071521,#0a1c2b 58%,#0b2132)}
+.app-shell{background:transparent;color:var(--mk-text)}
+.sidebar{background:linear-gradient(180deg,#0b1c2b 0%,#102b40 100%);border-left:1px solid #29465b;box-shadow:12px 0 40px #020a1270}
+.side-brand{border-bottom-color:#355064}
+.side-brand b,.topbar,.breadcrumb,.user-pill{color:#e5eef5}
+.side-brand small,.nav-group>p{color:#9db3c5}
+.nav-item{color:#c5d5e1}
+.nav-item:hover,.nav-item.active{background:#24445b;color:#fff}
+.nav-item.active{box-shadow:inset -3px 0 var(--mk-gold)}
+.topbar{background:#0d2030;border-bottom:1px solid #294459}
+.content{color:var(--mk-text)}
+.welcome-row h1,.panel h2,.form-heading h3,.user-list h3,.access-editor h3{color:#f0d18a}
+.eyebrow{color:#83c5f0}
+.muted,.today,.breadcrumb{color:var(--mk-muted)}
+.today,.stat-card,.panel,.module-card,.user-list,.access-editor,.selected-user{
+ background:linear-gradient(145deg,#132c3e,#102536);
+ border:1px solid #345166;
+ color:var(--mk-text);
+ box-shadow:0 12px 30px #020b1460,inset 0 1px #ffffff08;
+}
+.stat-top,.stat-card small{color:#b3c5d3}
+.stat-card strong{color:#f0d18a}
+.stat-icon,.module-icon,.empty-icon{background:#1c4058;color:#91cef4}
+.panel h2{color:#f0d18a}
+.searchbox{background:#091c2b;border:1px solid #3a596f;color:#9eb8ca}
+.searchbox input{background:transparent;color:#f1f6fa}
+.searchbox input::placeholder{color:#8ca5b8}
+.module-card{background:#132c3e;border-color:#345166;color:#e4eef5}
+.module-card:hover{background:#1a3a50;border-color:#78b7df}
+.record-form,.create-user-form{background:#0c2030;border:1px solid #3b5a70}
+.record-grid label>span,.field-label,.create-user-form label{color:#c3d4e0}
+.record-grid input,.record-grid select,.record-grid textarea,
+.access-editor select,.create-user-form input,.password-change-form input{
+ background:#071a28!important;color:#f1f6fa!important;border:1px solid #426176!important;
+}
+.record-grid input::placeholder,.record-grid textarea::placeholder{color:#8ea7b9}
+.record-grid input:focus,.record-grid select:focus,.record-grid textarea:focus,
+.access-editor select:focus,.create-user-form input:focus{
+ outline:0;border-color:#d8b96f!important;box-shadow:0 0 0 3px #d8b96f25!important
+}
+.data-table-wrap{border-color:#355267}
+.data-table{background:#102536}
+.data-table th{background:#1a394e;color:#f0d18a;border-bottom:1px solid #456176}
+.data-table td{color:#e1ebf2;border-bottom:1px solid #294459}
+.data-table tr:hover td{background:#173449}
+.secondary{background:#1a3a50;border:1px solid #47667b;color:#e3edf4}
+.secondary:hover{background:#244b64}
+.danger-btn{background:#421f2a;border-color:#8b4551;color:#ffb8c0}
+.notice{background:#152f43;border-color:#41627a;color:#d2e1eb}
+.success{color:#7ee0b5}
+.error{color:#ff9ba5}
+footer{color:#91a8ba}
+.user-row{background:#10293a;border-color:#355166;color:#e4edf4}
+.user-row.chosen{background:#1a3e55;border-color:#78b7df}
+.permission-row{background:#10293a;border-color:#355166}
+.permission-row span{color:#e2edf4}
+.online-dot{background:#55d6a1}
+.icon-btn{color:#b8ccda}
+.icon-btn:hover{background:#1b3b51;color:#fff}
+@media(max-width:760px){.sidebar{box-shadow:-15px 0 45px #0009}.scrim{background:#020b14c9}}
