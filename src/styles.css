@@ -32,3 +32,33 @@
 .password-field{position:relative;width:100%}.password-field input{padding-left:43px!important}.password-toggle{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#71869a;cursor:pointer}.password-toggle:hover{background:#edf4fa;color:#245b85}.password-toggle:focus-visible{outline:2px solid #6ba6d8;outline-offset:1px}
 
 .password-settings{max-width:680px}.password-change-form{max-width:460px;display:flex;flex-direction:column;align-items:stretch;gap:8px}.password-change-form>label{font-size:11px;color:#52667a}.password-change-form .primary{align-self:flex-start;margin-top:12px}.password-change-form input{width:100%;padding:11px 42px 11px 12px;border:1px solid #dfe7ef;border-radius:9px;font:inherit;font-size:12px}.password-change-form input:focus{outline:0;border-color:#6ba6d8;box-shadow:0 0 0 3px #6ba6d81c}
+
+/* Independent Milakat data modules */
+.data-module{margin-top:4px;min-width:0}
+.data-module .panel-head{margin-bottom:16px}
+.module-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.module-toolbar .searchbox{flex:1;max-width:420px}
+.compact{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:10px 14px}
+.record-form{border:1px solid #dce8f2;background:#f8fbfe;border-radius:12px;padding:16px;margin:12px 0 20px}
+.form-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.form-heading h3{font-size:13px;color:#244663;margin:0}
+.record-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.record-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.record-grid label>span{font-size:10px;color:#52667a}
+.record-grid input,.record-grid select,.record-grid textarea{width:100%;min-width:0;border:1px solid #dce5ed;background:#fff;border-radius:8px;padding:10px;font:inherit;font-size:11px;color:#263e55}
+.record-grid textarea{min-height:74px;resize:vertical}
+.record-grid .wide{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;margin-top:15px}
+.data-table-wrap{width:100%;overflow:auto;border:1px solid #e8edf3;border-radius:10px}
+.data-table{width:100%;border-collapse:collapse;min-width:650px;text-align:right}
+.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #edf1f5;font-size:10px;white-space:nowrap}
+.data-table th{background:#f5f8fb;color:#526a80;font-weight:700}
+.data-table td{color:#40566b}
+.data-table tr:last-child td{border-bottom:0}
+.row-actions{display:flex;align-items:center;gap:6px}
+.row-actions .secondary{padding:6px 9px;font-size:9px}
+.danger-btn{border:1px solid #f0dede;color:#b64c4c;background:#fff7f7;border-radius:7px;padding:6px;display:inline-flex}
+.empty-result{text-align:center;padding:20px}
+.refresh-btn{display:inline-flex;align-items:center;gap:7px}
+@media(max-width:850px){.record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.module-toolbar{align-items:stretch;flex-direction:column}.module-toolbar .searchbox{max-width:none;width:100%}.record-grid{grid-template-columns:1fr}.record-grid .wide{grid-column:auto}.form-actions{flex-wrap:wrap}}
