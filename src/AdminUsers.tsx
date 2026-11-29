@@ -20,6 +20,9 @@ export default function AdminUsers() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [newEmail, setNewEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [creating, setCreating] = useState(false)
 
   async function load() {
     if (!supabase) return
@@ -44,6 +47,23 @@ export default function AdminUsers() {
   }
 
   useEffect(() => { void load() }, [])
+
+  async function createUser(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!supabase) return
+    setCreating(true)
+    setError('')
+    setMessage('')
+    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { email: newEmail, password: newPassword } })
+    if (createError || data?.error) setError(data?.error || 'دروستکردنی هەژمار سەرکەوتوو نەبوو.')
+    else {
+      setMessage('هەژماری نوێ بە سەرکەوتوویی دروست کرا؛ ڕۆڵی سەرەتایی: بینەر.')
+      setNewEmail('')
+      setNewPassword('')
+      await load()
+    }
+    setCreating(false)
+  }
 
   async function save() {
     if (!supabase || !selectedId) return
@@ -74,6 +94,12 @@ export default function AdminUsers() {
       <button className="secondary" onClick={() => void load()}>نوێکردنەوە</button>
     </div>
     {error && <p className="error">{error}</p>}
+    <form className="create-user-form" onSubmit={createUser}>
+      <div><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
+      <label><span>ئیمەیڵ</span><input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="user@example.com" required /></label>
+      <label><span>وشەی نهێنی سەرەتایی (لانیکەم ١٢ پیت)</span><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={12} required /></label>
+      <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
+    </form>
     <div className="admin-layout">
       <div className="user-list">
         <h3>لیستی بەکارهێنەران</h3>
