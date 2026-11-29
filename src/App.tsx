@@ -1,0 +1,64 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
+import { supabase, supabaseReady } from './lib/supabase'
+
+const sections = [
+  { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
+  { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
+  { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
+  { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکان' },
+  { id: 'add-contract', title: 'زیادبوونی فەرمانبەرانی گرێبەست', icon: Activity, group: 'گۆڕانکارییەکان' },
+  { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکان' },
+  { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکان' },
+  { id: 'hire-permanent', title: 'دامەزراندنی فەرمانبەری هەمیشەیی', icon: BadgeCheck, group: 'گۆڕانکارییەکان' },
+  { id: 'hire-contract', title: 'دامەزراندنی فەرمانبەری گرێبەست', icon: BadgeCheck, group: 'گۆڕانکارییەکان' },
+  { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکان' },
+  { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکان' },
+  { id: 'departments', title: 'کۆدی دامەزراوە', icon: Building2, group: 'بەڕێوەبردن' },
+  { id: 'responsibles', title: 'لێپرسراوی فەرمانگە', icon: UserCog, group: 'بەڕێوەبردن' },
+  { id: 'unpaid', title: 'مۆڵەتی بێ مووچە', icon: CalendarDays, group: 'بەڕێوەبردن' },
+  { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'زانیاری و ڕاپۆرت' },
+  { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'زانیاری و ڕاپۆرت' },
+  { id: 'salary', title: 'مووچە و پلە و قۆناغ', icon: Banknote, group: 'زانیاری و ڕاپۆرت' },
+  { id: 'addresses', title: 'ناونیشانی فەرمانبەرێتی', icon: BookOpen, group: 'زانیاری و ڕاپۆرت' },
+]
+const digits = (s: string) => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+type User = { email?: string }
+export default function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState('dashboard')
+  const [query, setQuery] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [loginError, setLoginError] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  useEffect(() => {
+    if (!supabase) { setLoading(false); return }
+    supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setLoading(false) })
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null))
+    return () => data.subscription.unsubscribe()
+  }, [])
+  const filtered = useMemo(() => sections.filter(s => s.title.includes(query.trim())), [query])
+  async function login(e: FormEvent) {
+    e.preventDefault(); setLoginError('')
+    if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ئیمەیڵ و وشەی نهێنی بپشکنە.')
+  }
+  async function logout() { await supabase?.auth.signOut(); setPage('dashboard') }
+  if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
+  if (!user) return <main className="login-wrap"><section className="login-card"><div className="brand-mark"><ShieldCheck size={34}/></div><p className="eyebrow">بەخێربێیت بۆ</p><h1>سیستەمی میلاكات</h1><p className="muted">سیستەمێکی سەربەخۆ بۆ بەڕێوەبردنی زانیاری فەرمانبەران و دامەزراوەکان</p><form onSubmit={login}><label>ئیمەیڵ یان ناوی بەکارهێنەر</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com" required/><label>وشەی نهێنی</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" required/><button className="primary full" type="submit">چوونەژوورەوە</button>{loginError && <p className="error">{loginError}</p>}</form><div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div></section></main>
+  const selected = sections.find(s => s.id === page)
+  const grouped = ['فەرمانبەران','گۆڕانکارییەکان','بەڕێوەبردن','زانیاری و ڕاپۆرت']
+  return <div className="app-shell">
+    <aside className={sidebarOpen?'sidebar open':'sidebar'}><div className="side-brand"><div className="brand-mark small"><ShieldCheck size={23}/></div><div><b>سیستەمی میلاكات</b><small>بەڕێوەبردنی میلاكات</small></div><button className="icon-btn mobile-close" onClick={()=>setSidebarOpen(false)}><X/></button></div><button className={'nav-item '+(page==='dashboard'?'active':'')} onClick={()=>{setPage('dashboard');setSidebarOpen(false)}}><LayoutDashboard size={18}/> داشبۆرد</button>{grouped.map(g=><div className="nav-group" key={g}><p>{g}</p>{filtered.filter(s=>s.group===g).map(s=><button key={s.id} className={'nav-item '+(page===s.id?'active':'')} onClick={()=>{setPage(s.id);setSidebarOpen(false)}}><s.icon size={17}/><span>{s.title}</span></button>)}</div>)}<div className="side-bottom"><button className="nav-item" onClick={()=>setPage('settings')}><Settings size={18}/> ڕێکخستنەکان</button><button className="nav-item logout" onClick={logout}><LogOut size={18}/> چوونەدەرەوە</button></div></aside>
+    {sidebarOpen && <div className="scrim" onClick={()=>setSidebarOpen(false)} />}
+    <main className="main-area"><header className="topbar"><button className="icon-btn menu-btn" onClick={()=>setSidebarOpen(true)}><Menu/></button><div className="breadcrumb">سیستەمی میلاكات <span>/</span> {selected?.title ?? (page==='dashboard'?'داشبۆرد':'ڕێکخستنەکان')}</div><div className="top-actions"><span className="user-pill"><span className="online-dot"/>{user.email}</span><button className="icon-btn" title="ئاگادارکردنەوە"><Bell size={18}/></button></div></header>
+      <div className="content"><div className="welcome-row"><div><p className="eyebrow">بەخێربێیتەوە</p><h1>{selected?.title ?? (page==='dashboard'?'پوختەی گشتی':'ڕێکخستنەکان')}</h1><p className="muted">بەڕێوەبردنی زانیاری و داتاکانی سیستەمی میلاكات</p></div><div className="today"><CalendarDays size={18}/>{new Date().toLocaleDateString('en-CA')}</div></div>
+      {page==='dashboard' ? <><div className="stats-grid"><Stat icon={Users} label="کۆی فەرمانبەران" value="—" hint="داتاکان پاش پەیوەستکردنی مۆدیوڵەکان دەردەکەون"/><Stat icon={Building2} label="کۆی دامەزراوەکان" value="—" hint="—"/><Stat icon={FileBarChart} label="ڕاپۆرتەکان" value="١٨" hint="بەشی بەڕێوەبردن و زانیاری"/><Stat icon={ShieldCheck} label="پاراستنی سیستەم" value="چالاک" hint="دەسەڵاتەکان لەسەر بنەمای ڕۆڵ و مۆڵەت"/></div><section className="panel"><div className="panel-head"><div><h2>بەشەکانی سیستەم</h2><p className="muted">بەشێک هەڵبژێرە بۆ چوونە ناوی</p></div><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="گەڕان لە بەشەکان..."/></div></div><div className="module-grid">{filtered.map(s=><button className="module-card" key={s.id} onClick={()=>setPage(s.id)}><span className="module-icon"><s.icon size={20}/></span><b>{s.title}</b><ChevronDown className="module-arrow" size={16}/></button>)}</div></section></> : <section className="panel module-panel"><div className="empty-icon"><FolderOpen size={30}/></div><h2>{selected?.title ?? 'ڕێکخستنەکان'}</h2><p className="muted">ئەم بەشە لە قۆناغی پەرەپێداندایە. فۆرم و خشتە و کردارە تایبەتەکان بە پێی پێداویستییە دیاریکراوەکان زیاد دەکرێن.</p><div className="notice"><ClipboardList size={18}/><span>بنەمای داتابەیس و پاراستنی دەستگەیشتن بۆ سیستەمی میلاكات جیاوازە لە سیستەمی مۆڵەت.</span></div></section>}
+      <footer>© {new Date().getFullYear()} سیستەمی میلاكات <span>•</span> هەموو مافەکان پارێزراون</footer></div></main>
+  </div>
+}
+function Stat({icon:Icon,label,value,hint}:{icon:typeof Users,label:string,value:string,hint:string}) { return <article className="stat-card"><div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={19}/></span></div><strong>{value}</strong><small>{hint}</small></article> }
