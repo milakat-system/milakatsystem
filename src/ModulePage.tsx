@@ -1,240 +1,143 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Search, Plus, Save, RefreshCw, Archive, X, QrCode } from 'lucide-react'
+import { Search, Plus, Save, RefreshCw, Archive, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Field = { key:string; label:string; type?:'text'|'date'|'number'|'select'|'textarea'; options?:string[]; required?:boolean; wide?:boolean }
 type Row = Record<string, any>
-
-const commonEmployee:Field[] = [
- {key:'main_code',label:'کۆدی سەرەکی',required:true},
- {key:'governorate',label:'ناوی پارێزگا',required:true},
- {key:'district',label:'ناوی قەزا',required:true},
- {key:'department_name',label:'ناوی فەرمانگە',required:true},
- {key:'employee_no',label:'ژمارە',required:true},
+const f=(key:string,label:string,type:Field['type']='text',required=false):Field=>({key,label,type,required})
+const common=[
+ f('main_code','کۆدی سەرەکی', 'text',true),f('governorate','ناوی پارێزگا'),f('district','ناوی قەزا'),f('department_name','ناوی فەرمانگە'),
+ f('employee_no','ژمارە','text',true)
 ]
-const nameFields:Field[] = [
- {key:'first_name',label:'ناوی یەکەم',required:true},
- {key:'second_name',label:'ناوی دووەم'},
- {key:'third_name',label:'ناوی سێیەم'},
- {key:'fourth_name',label:'ناوی چوارەم'},
+const names=[f('first_name','ناوی یەکەم','text',true),f('second_name','ناوی دووەم'),f('third_name','ناوی سێیەم'),f('fourth_name','ناوی چوارەم')]
+const identity=[
+ {...f('gender','ڕەگەز','select'),options:['نێر','مێ']},f('certificate','بڕوانامە'),f('specialization','پسپۆڕی'),
+ f('certificate_year','ساڵی بڕوانامە'),f('employee_address','ناونیشانی فەرمانبەری'),f('date_of_birth','بەرواری لەدایکبوون','date'),
+ f('milak_type','جۆری میلاک'),f('employment_date','بەرواری دامەزراندن','date'),f('salary_amount','بڕی مووچە','number'),
+ f('biometric_code','کۆدی بایۆمێتری'),f('upn','کۆدی UPN')
 ]
-const commonTail:Field[] = [
- {key:'gender',label:'ڕەگەز',type:'select',options:['نێر','مێ']},
- {key:'certificate',label:'بڕوانامە'},
- {key:'specialization',label:'پسپۆڕی'},
- {key:'certificate_year',label:'ساڵی بڕوانامە'},
- {key:'employee_address',label:'ناونیشانی فەرمانبەری'},
- {key:'date_of_birth',label:'بەرواری لەدایکبوون',type:'date'},
- {key:'milak_type',label:'جۆری میلاک'},
- {key:'employment_date',label:'بەرواری دامەزراندن',type:'date'},
- {key:'salary_amount',label:'بڕی مووچە (دینار)',type:'number'},
- {key:'biometric_code',label:'کۆدی بایۆمێتری'},
- {key:'upn',label:'کۆدی UPN'},
+const grade=[f('grade','پلە'),f('stage','قۆناغ')]
+const note=f('notes','تێبینی','textarea')
+const permanentFields:Field[]=[...common,...grade,...names,...identity,note]
+const contractFields:Field[]=[...common,...names,...identity,note]
+const dailyFields:Field[]=[
+ f('main_code','کۆدی سەرەکی','text',true),f('full_name','ناوی چواری','text',true),f('mother_three_name','ناوی سیانی دایک'),
+ {...f('gender','ڕەگەز','select'),options:['نێر','مێ']},f('date_of_birth','بەرواری لەدایکبوون','date'),
+ f('job_address','ناونیشانی کار'),f('family_status','باری خێزانی'),f('certificate','بڕوانامە'),
+ f('residence_address','ناونیشانی نیشتەجێبوون'),f('driver_license_type','جۆری مۆڵەتی شۆفێری'),
+ f('appointment_order_no','ژمارەی فەرمانی دامەزراندن'),f('appointment_order_date','بەرواری فەرمانی دامەزراندن','date'),
+ f('department_name','ناوی فەرمانگە'),f('national_card_no','ژمارەی کارتی نیشتمانی'),f('family_card_no','ژمارەی خێزانی'),
+ f('upn','کۆدی UPN'),f('first_start_date','ڕێکەوتی یەکەم دەستبەکاربوون','date')
 ]
-const permanentGrade:Field[]=[{key:'grade',label:'پلە'},{key:'stage',label:'قۆناغ'}]
-const employeeBase:Field[]=[...commonEmployee,...permanentGrade,...nameFields,...commonTail,{key:'notes',label:'تێبینی',type:'textarea',wide:true}]
-const details:Record<string,Field[]> = {
- permanent:[], contract:[], daily:[
-  {key:'mother_three_name',label:'ناوی سیانی دایک'},
-  {key:'job_address',label:'ناونیشانی کار'},
-  {key:'family_status',label:'باری خێزانی'},
-  {key:'certificate',label:'بڕوانامە'},
-  {key:'residence_address',label:'ناونیشانی نیشتەجێبوون'},
-  {key:'driver_license_type',label:'جۆری مۆڵەتی شۆفێری'},
-  {key:'appointment_order_no',label:'ژمارەی فەرمانی دامەزراندن'},
-  {key:'appointment_order_date',label:'بەرواری فەرمانی دامەزراندن',type:'date'},
-  {key:'department_name',label:'ناوی فەرمانگە'},
-  {key:'national_card_no',label:'ژمارەی کارتی نیشتمانی'},
-  {key:'family_card_no',label:'ژمارەی خێزانی'},
-  {key:'upn',label:'کۆدی UPN'},
-  {key:'first_start_date',label:'ڕێکەوتی یەکەم دەستبەکاربوون',type:'date'},
- ]
+const movementFields:Record<string,Field[]>={
+ 'add-permanent':[...common,...grade,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەستبەکاربوون','date'),f('related_party','لایەنی پەیوەندیدار'),note],
+ 'add-contract':[...common,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەستبەکاربوون','date'),f('related_party','لایەنی پەیوەندیدار'),note],
+ 'reduce-permanent':[...common,...grade,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەست لەکار هەڵگرتن','date'),f('related_party','لایەنی پەیوەندیدار'),note],
+ 'reduce-contract':[...common,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەست لەکار هەڵگرتن','date'),f('related_party','لایەنی پەیوەندیدار'),note],
+ 'hire-permanent':[f('certificate','بڕوانامە'),f('grade','پلە'),f('stage','قۆناغ'),f('salary_amount','بڕی مووچە','number')],
+ 'hire-contract':[f('certificate','بڕوانامە'),f('salary_amount','بڕی مووچە','number')],
+ 'transfer-permanent':[...common,...grade,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەستبەکاربوون','date'),f('order_number','ژمارەی نووسراو'),f('order_date','بەرواری نووسراو','date'),f('related_party','لایەنی پەیوەندیدار'),note],
+ 'transfer-contract':[...common,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەستبەکاربوون','date'),f('order_number','ژمارەی نووسراو'),f('order_date','بەرواری نووسراو','date'),f('related_party','لایەنی پەیوەندیدار'),note]
 }
-const movementNames:Record<string,string> = {
- 'add-permanent':'addition_permanent','add-contract':'addition_contract',
- 'reduce-permanent':'departure_permanent','reduce-contract':'departure_contract',
- 'hire-permanent':'appointment_permanent','hire-contract':'appointment_contract',
- 'transfer-permanent':'secondment_permanent','transfer-contract':'secondment_contract'
+const configs:Record<string,{table:string;title:string;fields:Field[]}> = {
+ departments:{table:'departments',title:'کۆدی دامەزراوە',fields:[f('main_code','کۆدی سەرەکی','text',true),f('governorate','ناوی پارێزگا'),f('district','ناوی قەزا'),f('department_name','ناوی فەرمانگە')]},
+ responsibles:{table:'department_responsibles',title:'لێپرسراوی فەرمانگە',fields:[f('main_code','کۆدی سەرەکی'),f('governorate','ناوی پارێزگا'),f('district','ناوی قەزا'),f('department_name','ناوی فەرمانگە'),f('responsible_name','ناوی لێپرسراو'),f('employee_address','ناونیشانی فەرمانبەری'),f('certificate','بڕوانامە'),f('responsibility_title','لێپرسارێتی'),f('mobile_number','ژمارەی مۆبایل'),note]},
+ salary:{table:'pay_grades',title:'مووچە و پلە و قۆناغ',fields:[f('grade','پلە'),f('stage','قۆناغ'),f('salary_amount','بڕی مووچە (دینار)','number'),f('salary_increment','بڕی سەرمووچە (دینار)','number'),f('grade_year','ساڵی پلەبەرزی')]},
+ unpaid:{table:'unpaid_leaves',title:'مۆڵەتی بێ مووچە',fields:[f('employee_no','ژمارە'),f('upn','کۆدی UPN'),f('full_name','ناوی چواری'),f('employee_address','ناونیشانی فەرمانبەری'),f('grade','پلە'),f('stage','قۆناغ'),f('base_salary','مووچەی بنەڕەتی','number'),f('total_allowances','کۆی دەرماڵەکان','number'),f('total_salary','کۆی مووچە','number'),f('start_date','ڕێکەوتی دەست لەکار هەڵگرتن','date'),f('return_date','ڕێکەوتی دەست بەکاربوونەوە','date'),f('leave_duration','ماوەی مۆڵەت'),f('accounting_unit_name','ناوی فەرمانگە/یەکەی ژمێریاری'),f('governorate','پارێزگا')]},
+ addresses:{table:'employee_addresses',title:'ناونیشانی فەرمانبەرێتی',fields:[{...f('language_code','زمان','select',true),options:['کوردی','عەرەبی']},f('address_code','کۆدی ناونیشان','text',true),f('address_title','ناونیشانی فەرمانبەرێتی','text',true)]}
 }
-const movementEmployee:Field[]=[...commonEmployee,...( [] as Field[]),...nameFields,...commonTail]
-const movementFieldsByModule:Record<string,Field[]> = {
- 'add-permanent':[...commonEmployee,...permanentGrade,...nameFields,...commonTail,
-  {key:'milak_change',label:'گۆڕانکاری میلاكات'},{key:'institution_name',label:'ناوی دامەزراوە'},
-  {key:'effective_date',label:'بەرواری دەستبەکاربوون',type:'date'},{key:'related_party',label:'لایەنی پەیوەندیدار'},
-  {key:'notes',label:'تێبینی',type:'textarea',wide:true}],
- 'add-contract':[...commonEmployee,...nameFields,...commonTail,
-  {key:'milak_change',label:'گۆڕانکاری میلاكات'},{key:'institution_name',label:'ناوی دامەزراوە'},
-  {key:'effective_date',label:'بەرواری دەستبەکاربوون',type:'date'},{key:'related_party',label:'لایەنی پەیوەندیدار'},
-  {key:'notes',label:'تێبینی',type:'textarea',wide:true}],
- 'reduce-permanent':[...commonEmployee,...permanentGrade,...nameFields,...commonTail,
-  {key:'milak_change',label:'گۆڕانکاری میلاكات'},{key:'institution_name',label:'ناوی دامەزراوە'},
-  {key:'effective_date',label:'بەرواری دەست لەکار هەڵگرتن',type:'date'},{key:'related_party',label:'لایەنی پەیوەندیدار'},
-  {key:'notes',label:'تێبینی',type:'textarea',wide:true}],
- 'reduce-contract':[...commonEmployee,...nameFields,...commonTail,
-  {key:'milak_change',label:'گۆڕانکاری میلاكات'},{key:'institution_name',label:'ناوی دامەزراوە'},
-  {key:'effective_date',label:'بەرواری دەست لەکار هەڵگرتن',type:'date'},{key:'related_party',label:'لایەنی پەیوەندیدار'},
-  {key:'notes',label:'تێبینی',type:'textarea',wide:true}],
- 'hire-permanent':[ {key:'certificate',label:'بڕوانامە'},{key:'grade',label:'پلە'},{key:'stage',label:'قۆناغ'},{key:'salary_amount',label:'بڕی مووچە (دینار)',type:'number'}],
- 'hire-contract':[ {key:'certificate',label:'بڕوانامە'},{key:'salary_amount',label:'بڕی مووچە (دینار)',type:'number'}],
- 'transfer-permanent':[...commonEmployee,...permanentGrade,...nameFields,...commonTail,
-  {key:'milak_change',label:'گۆڕانکاری میلاكات'},{key:'institution_name',label:'ناوی دامەزراوە'},
-  {key:'effective_date',label:'بەرواری دەستبەکاربوون',type:'date'},{key:'order_number',label:'ژمارەی نووسراو'},
-  {key:'order_date',label:'بەرواری نووسراو',type:'date'},{key:'related_party',label:'لایەنی پەیوەندیدار'},
-  {key:'notes',label:'تێبینی',type:'textarea',wide:true}],
- 'transfer-contract':[...commonEmployee,...nameFields,...commonTail,
-  {key:'milak_change',label:'گۆڕانکاری میلاكات'},{key:'institution_name',label:'ناوی دامەزراوە'},
-  {key:'effective_date',label:'بەرواری دەستبەکاربوون',type:'date'},{key:'order_number',label:'ژمارەی نووسراو'},
-  {key:'order_date',label:'بەرواری نووسراو',type:'date'},{key:'related_party',label:'لایەنی پەیوەندیدار'},
-  {key:'notes',label:'تێبینی',type:'textarea',wide:true}]
-}
-const movementFields:Field[] = [{key:'employee_id',label:'فەرمانبەر',type:'select',options:[]}]
-const otherConfigs:Record<string,{table:string;fields:Field[];title:string}> = {
- departments:{table:'departments',title:'زانیاری فەرمانگە',fields:[
-  {key:'main_code',label:'کۆدی سەرەکی',required:true},{key:'governorate',label:'ناوی پارێزگا',required:true},
-  {key:'district',label:'ناوی قەزا',required:true},{key:'department_name',label:'ناوی فەرمانگە',required:true}]},
- responsibles:{table:'department_responsibles',title:'لێپرسراوی فەرمانگە',fields:[
-  {key:'main_code',label:'کۆدی سەرەکی',required:true},{key:'governorate',label:'ناوی پارێزگا',required:true},
-  {key:'district',label:'ناوی قەزا',required:true},{key:'department_name',label:'ناوی فەرمانگە',required:true},
-  {key:'responsible_name',label:'ناوی لێپرسراو',required:true},{key:'employee_address',label:'ناونیشانی فەرمانبەری'},
-  {key:'certificate',label:'بڕوانامە'},{key:'responsibility_title',label:'لێپرسارێتی'},
-  {key:'mobile_number',label:'ژمارەی مۆبایل'},{key:'notes',label:'تێبینی',type:'textarea',wide:true}]},
- salary:{table:'pay_grades',title:'مووچە و پلە و قۆناغ',fields:[
-  {key:'grade',label:'پلە',required:true},{key:'stage',label:'قۆناغ',required:true},
-  {key:'salary_amount',label:'بڕی مووچە (دینار)',type:'number',required:true},
-  {key:'salary_increment',label:'بڕی سەرمووچە (دینار)',type:'number'},
-  {key:'grade_year',label:'ساڵی پلەبەرزی'}]},
- unpaid:{table:'unpaid_leaves',title:'مۆڵەتی بێ مووچە',fields:[
-  {key:'employee_no',label:'ژمارە',required:true},{key:'upn',label:'کۆدی UPN'},
-  {key:'full_name',label:'ناوی چواری'},{key:'employee_address',label:'ناونیشانی فەرمانبەری'},
-  {key:'grade',label:'پلە'},{key:'stage',label:'قۆناغ'},
-  {key:'base_salary',label:'مووچەی بنەڕەتی',type:'number'},
-  {key:'total_allowances',label:'کۆی دەرماڵەکان',type:'number'},
-  {key:'total_salary',label:'کۆی مووچە',type:'number'},
-  {key:'start_date',label:'ڕێکەوتی دەست لەکار هەڵگرتن',type:'date'},
-  {key:'return_date',label:'ڕێکەوتی دەست بەکاربوونەوە',type:'date'},
-  {key:'leave_duration',label:'ماوەی مۆڵەت'},
-  {key:'accounting_unit_name',label:'ناوی فەرمانگە/یەکەی ژمێریاری'},
-  {key:'governorate',label:'پارێزگا'}]},
- addresses:{table:'employee_addresses',title:'ناونیشانی فەرمانبەرێتی',fields:[
-  {key:'language_code',label:'بەشی زمان',type:'select',options:['ku','ar'],required:true},
-  {key:'address_code',label:'کۆدی ناونیشان',required:true},
-  {key:'address_title',label:'ناونیشانی فەرمانبەرێتی',required:true}]}
-}
-const titles:Record<string,string> = {
+const titles:Record<string,string>={
  permanent:'فەرمانبەرانی هەمیشەیی',contract:'فەرمانبەرانی گرێبەست',daily:'فەرمانبەرانی کرێی ڕۆژانە',
  'add-permanent':'زیادبوونی فەرمانبەرانی هەمیشەیی','add-contract':'زیادبوونی فەرمانبەرانی گرێبەست',
  'reduce-permanent':'کەمبوونی فەرمانبەرانی هەمیشەیی','reduce-contract':'کەمبوونی فەرمانبەرانی گرێبەست',
  'hire-permanent':'دامەزراندنی فەرمانبەری هەمیشەیی','hire-contract':'دامەزراندنی فەرمانبەری گرێبەست',
  'transfer-permanent':'تەنسیبی فەرمانبەرانی هەمیشەیی','transfer-contract':'تەنسیبی فەرمانبەرانی گرێبەست',
  'permanent-info':'زانیاری فەرمانبەری هەمیشەیی','contract-info':'زانیاری فەرمانبەری گرێبەست',
- attachments:'هاوپێچ و بەڵگەنامەکانی فەرمانبەران',qr:'کۆدی QR و بارکۆدی فەرمانبەران'
+ attachments:'هاوپێچی فەرمانبەران',qr:'کۆدی QR و بارکۆدی فەرمانبەران'
 }
-function blank(fields:Field[]) { return Object.fromEntries(fields.map(f=>[f.key,''])) }
-export default function ModulePage({moduleId}:{moduleId:string}) {
- const [rows,setRows]=useState<Row[]>([])
- const [departments,setDepartments]=useState<Row[]>([])
- const [employees,setEmployees]=useState<Row[]>([])
- const [form,setForm]=useState<Row>({})
- const [editing,setEditing]=useState<string|null>(null)
- const [search,setSearch]=useState('')
- const [loading,setLoading]=useState(true)
- const [saving,setSaving]=useState(false)
- const [error,setError]=useState('')
- const [message,setMessage]=useState('')
- const title=titles[moduleId] || otherConfigs[moduleId]?.title || 'بەش'
- const employeeType=moduleId==='permanent'?'permanent':moduleId==='contract'?'contract':moduleId==='daily'?'daily':null
- const isMovement=Boolean(movementNames[moduleId])
- const config=otherConfigs[moduleId]
- const isEmployeeInfo=moduleId==='permanent-info'||moduleId==='contract-info'
- const dailyFields:Field[]=[{key:'main_code',label:'کۆدی سەرەکی',required:true},{key:'full_name',label:'ناوی چواری',required:true},{key:'mother_three_name',label:'ناوی سیانی دایک'},{key:'gender',label:'ڕەگەز',type:'select',options:['نێر','مێ']},{key:'date_of_birth',label:'بەرواری لەدایکبوون',type:'date'},{key:'job_address',label:'ناونیشانی کار'},{key:'family_status',label:'باری خێزانی'},{key:'certificate',label:'بڕوانامە'},{key:'residence_address',label:'ناونیشانی نیشتەجێبوون'},{key:'driver_license_type',label:'جۆری مۆڵەتی شۆفێری'},{key:'appointment_order_no',label:'ژمارەی فەرمانی دامەزراندن'},{key:'appointment_order_date',label:'بەرواری فەرمانی دامەزراندن',type:'date'},{key:'department_name',label:'ناوی فەرمانگە'},{key:'national_card_no',label:'ژمارەی کارتی نیشتمانی'},{key:'family_card_no',label:'ژمارەی خێزانی'},{key:'upn',label:'کۆدی UPN'},{key:'first_start_date',label:'ڕێکەوتی یەکەم دەستبەکاربوون',type:'date'}];\n const fields=useMemo(()=>employeeType?(moduleId==='daily'?dailyFields:[...commonEmployee,...(employeeType==='permanent'?permanentGrade:[]),...nameFields,...commonTail,{key:'notes',label:'تێبینی',type:'textarea',wide:true}]):isMovement?(movementFieldsByModule[moduleId]||movementFields):config?.fields||[],[employeeType,isMovement,config,moduleId])
- const employeeTypeCode=employeeType==='permanent'?'permanent':employeeType==='contract'?'contract':'daily_wage'
- const table=employeeType?'employees':isMovement?'employee_movements':config?.table||'employees'
- async function load() {
-  if(!supabase){setLoading(false);setError('پەیوەندی بە داتابەیس ئامادە نییە.');return}
+const movementTypes:Record<string,string>={'add-permanent':'addition_permanent','add-contract':'addition_contract','reduce-permanent':'departure_permanent','reduce-contract':'departure_contract','hire-permanent':'appointment_permanent','hire-contract':'appointment_contract','transfer-permanent':'secondment_permanent','transfer-contract':'secondment_contract'}
+const blank=(fields:Field[])=>Object.fromEntries(fields.map(x=>[x.key,'']))
+export default function ModulePage({moduleId}:{moduleId:string}){
+ const [rows,setRows]=useState<Row[]>([]),[departments,setDepartments]=useState<Row[]>([]),[employees,setEmployees]=useState<Row[]>([])
+ const [form,setForm]=useState<Row>({}),[editing,setEditing]=useState<string|null>(null),[search,setSearch]=useState('')
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
+ const employeeType=moduleId==='permanent'?'permanent':moduleId==='contract'?'contract':moduleId==='daily'?'daily_wage':null
+ const isMovement=Boolean(movementTypes[moduleId]),config=configs[moduleId]
+ const isInfo=moduleId==='permanent-info'||moduleId==='contract-info'||moduleId==='qr'||moduleId==='attachments'
+ const fields=useMemo(()=>employeeType==='permanent'?permanentFields:employeeType==='contract'?contractFields:employeeType==='daily_wage'?dailyFields:isMovement?movementFields[moduleId]||[]:config?.fields||[],[employeeType,isMovement,moduleId,config])
+ const title=titles[moduleId]||config?.title||'بەش'
+ async function load(){
+  if(!supabase){setError('پەیوەندی بە داتابەیس ئامادە نییە.');setLoading(false);return}
   setLoading(true);setError('')
-  if(employeeType||isEmployeeInfo||moduleId==='qr'||moduleId==='attachments') {
-   let q=supabase.from('employees').select('*').order('created_at',{ascending:false}).limit(250)
-   if(employeeType) q=q.eq('employment_type',employeeTypeCode)
-   if(moduleId==='permanent-info') q=q.eq('employment_type','permanent')
-   if(moduleId==='contract-info') q=q.eq('employment_type','contract')
-   const {data,error:e}=await q
-   if(e)setError(e.message);else setRows(data||[])
-  } else if(isMovement) {
-   const {data,error:e}=await supabase.from('employee_movements').select('*').eq('movement_type',movementNames[moduleId]).order('created_at',{ascending:false}).limit(200)
-   if(e)setError(e.message);else setRows(data||[])
-  } else if(config) {
-   const {data,error:e}=await supabase.from(config.table as any).select('*').order('created_at',{ascending:false}).limit(200)
-   if(e)setError(e.message);else setRows(data||[])
-  }
-  const [{data:dep},{data:emp}] = await Promise.all([
-   supabase.from('departments').select('id,department_name,main_code').order('department_name'),
-   supabase.from('employees').select('id,employee_no,full_name').order('full_name').limit(1000)
-  ])
-  setDepartments(dep||[]);setEmployees(emp||[])
-  setLoading(false)
+  let data:Row[]|null=null,err:any=null
+  if(employeeType||isInfo){let q=supabase.from('employees').select('*').order('created_at',{ascending:false}).limit(500);if(employeeType)q=q.eq('employment_type',employeeType);if(moduleId==='permanent-info')q=q.eq('employment_type','permanent');if(moduleId==='contract-info')q=q.eq('employment_type','contract');const x=await q;data=x.data;err=x.error}
+  else if(isMovement){const x=await supabase.from('employee_movements').select('*').eq('movement_type',movementTypes[moduleId]).order('created_at',{ascending:false}).limit(300);data=x.data;err=x.error}
+  else if(config){const x=await supabase.from(config.table as any).select('*').order('created_at',{ascending:false}).limit(300);data=x.data;err=x.error}
+  if(err)setError(err.message);setRows(data||[])
+  const [d,e]=await Promise.all([supabase.from('departments').select('*').order('department_name'),supabase.from('employees').select('id,employee_no,full_name,upn').order('employee_no').limit(2000)])
+  setDepartments(d.data||[]);setEmployees(e.data||[]);setLoading(false)
  }
  useEffect(()=>{void load()},[moduleId])
  const visible=rows.filter(r=>JSON.stringify({...r,...(r.form_data||{})}).toLowerCase().includes(search.toLowerCase()))
- const dynamicFields=fields.map(f=>f.key==='department_id'?{...f,options:departments.map(d=>d.id)}:f.key==='employee_id'?{...f,options:employees.map(e=>e.id)}:f)
  function startNew(){setEditing(null);setForm(blank(fields));setError('');setMessage('')}
- function editRow(r:Row){setEditing(r.id);const next={...blank(fields),...(r.form_data||{}),...r};if(r.department_id)next.department_id=r.department_id;if(r.employee_id)next.employee_id=r.employee_id;setForm(next);setError('');setMessage('')}
+ function editRow(r:Row){setEditing(r.id);setForm({...blank(fields),...(r.form_data||{}),...r.form_data,...r});setError('');setMessage('')}
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase)return
+  if(form.upn&&!/^[0-9]{13}$/.test(String(form.upn))){setError('سەرپەرشتیاری میلاكات: تكایە ئاگاداربە! ئەم خانەیە سنوردارە و هیچ جۆرە هەڵەیەك وەرناگرێت، تكایە هەڵكەت راست بكەرەوە.');return}
   setSaving(true);setError('');setMessage('')
-  const values:Row={}
-  for(const f of fields){const v=form[f.key];if(v!==''&&v!==undefined&&v!==null)values[f.key]=f.type==='number'?Number(v):v}
-  let failure:any=null
+  const data:Row={};for(const field of fields){const v=form[field.key];if(v!==''&&v!==undefined&&v!==null)data[field.key]=field.type==='number'?Number(v):v}
+  const payload:Row={form_data:data}
+  let result:any
   if(employeeType){
-   values.employment_type=employeeTypeCode;values.status='active';values.form_data={...extra,...form,full_name:composedName};\n   const matchedDepartment=departments.find(d=>String(d.main_code)===String(form.main_code));if(matchedDepartment)values.department_id=matchedDepartment.id;else {const depResult=await supabase.from('departments').insert({main_code:form.main_code,governorate:form.governorate,district:form.district,department_name:form.department_name}).select('id').single();if(depResult.error){setError('فەرمانگەکە لە داتابەیس تۆمار نەکرا: '+depResult.error.message);setSaving(false);return}values.department_id=depResult.data.id}
-   let result:any
-   if(editing) result=await supabase.from('employees').update(values).eq('id',editing).select('id').single()
-   else result=await supabase.from('employees').insert(values).select('id').single()
-   failure=result.error
-   if(!failure){
-    const id=result.data.id
-    const detail:Row={employee_id:id}
-    for(const f of details[employeeType]||[]){const v=form[f.key];if(v!==''&&v!==undefined)detail[f.key]=f.type==='number'?Number(v):v}
-    const childTable=employeeType==='permanent'?'permanent_employee_details':employeeType==='contract'?'contract_employee_details':'daily_wage_employee_details'
-    const child=editing?await supabase.from(childTable as any).update(detail).eq('employee_id',id):await supabase.from(childTable as any).insert(detail)
-    failure=child.error
+   const fullName=employeeType==='daily_wage'?String(data.full_name||''):[data.first_name,data.second_name,data.third_name,data.fourth_name].filter(Boolean).join(' ')
+   const dep=departments.find(x=>String(x.main_code)===String(data.main_code))
+   let departmentId=dep?.id
+   if(!departmentId&&data.main_code){const created=await supabase.from('departments').insert({main_code:data.main_code,governorate:data.governorate||'',district:data.district||'',department_name:data.department_name||''}).select('id').single();if(created.error){setError(created.error.message);setSaving(false);return}departmentId=created.data.id}
+   Object.assign(payload,{employee_no:data.employee_no||'',employment_type:employeeType,first_name:data.first_name||fullName.split(' ')[0]||'',second_name:data.second_name||null,third_name:data.third_name||null,fourth_name:data.fourth_name||null,full_name:fullName,department_id:departmentId||null,gender:data.gender||null,certificate:data.certificate||null,specialization:data.specialization||null,certificate_year:data.certificate_year||null,employee_address:data.employee_address||null,date_of_birth:data.date_of_birth||null,employment_date:data.employment_date||null,milak_type:data.milak_type||null,salary_amount:data.salary_amount??null,biometric_code:data.biometric_code||null,upn:data.upn||null,notes:data.notes||null,institution_name:data.institution_name||null,residence_address:data.residence_address||null})
+   result=editing?await supabase.from('employees').update(payload).eq('id',editing):await supabase.from('employees').insert(payload)
+  }else if(isMovement){
+   const emp=employees.find(x=>String(x.employee_no)===String(data.employee_no)||String(x.upn)===String(data.upn))
+   if(!emp&&moduleId!=='hire-permanent'&&moduleId!=='hire-contract'){setError('فەرمانبەر بەو ژمارە یان کۆدی UPN ـە نەدۆزرایەوە.');setSaving(false);return}
+   const movementPayload:Row={movement_type:movementTypes[moduleId],form_data:data,employee_id:emp?.id||null,institution_name:data.institution_name||null,effective_date:data.effective_date||null,order_number:data.order_number||null,order_date:data.order_date||null,related_party:data.related_party||null,notes:data.notes||null}
+   result=editing?await supabase.from('employee_movements').update(movementPayload).eq('id',editing):await supabase.from('employee_movements').insert(movementPayload)
+  }else if(config){
+   if(moduleId==='departments'){result=editing?await supabase.from('departments').update(data).eq('id',editing):await supabase.from('departments').insert(data)}
+   else if(moduleId==='responsibles'){
+    const dep=departments.find(x=>String(x.main_code)===String(data.main_code))
+    if(!dep){setError('سەرەتا دەبێت کۆدی دامەزراوە لە بەشی کۆدی دامەزراوە تۆمار بکرێت.');setSaving(false);return}
+    const v={department_id:dep.id,responsible_name:data.responsible_name||'',employee_address:data.employee_address||null,certificate:data.certificate||null,responsibility_title:data.responsibility_title||null,mobile_number:data.mobile_number||null,notes:data.notes||null,form_data:data}
+    result=editing?await supabase.from(config.table as any).update(v).eq('id',editing):await supabase.from(config.table as any).upsert(v,{onConflict:'department_id'})
+   }else if(moduleId==='unpaid'){
+    const emp=employees.find(x=>String(x.employee_no)===String(data.employee_no)||String(x.upn)===String(data.upn))
+    if(!emp){setError('فەرمانبەر بە ژمارە یان کۆدی UPN نەدۆزرایەوە.');setSaving(false);return}
+    const v={employee_id:emp.id,start_date:data.start_date||null,return_date:data.return_date||null,base_salary:data.base_salary??null,total_allowances:data.total_allowances??null,accounting_unit_name:data.accounting_unit_name||null,governorate:data.governorate||null,form_data:data}
+    result=editing?await supabase.from(config.table as any).update(v).eq('id',editing):await supabase.from(config.table as any).insert(v)
+   }else if(moduleId==='salary'){
+    result=editing?await supabase.from(config.table as any).update({...data,salary_amount:data.salary_amount||0}).eq('id',editing):await supabase.from(config.table as any).insert({...data,salary_amount:data.salary_amount||0})
+   }else{
+    const lang=data.language_code==='کوردی'?'ku':'ar'
+    const v={language_code:lang,address_code:data.address_code,address_title:data.address_title,sort_order:null}
+    result=editing?await supabase.from(config.table as any).update(v).eq('id',editing):await supabase.from(config.table as any).insert(v)
    }
-  } else if(isMovement){
-   values.movement_type=movementNames[moduleId];values.form_data={...extra,...form,full_name:composedName}; if(form.main_code){const d=departments.find(x=>String(x.main_code)===String(form.main_code));if(d)values.department_id=d.id} const emp=employees.find(x=>String(x.employee_no)===String(form.employee_no));if(emp)values.employee_id=emp.id; if(!values.employee_id&&moduleId!=='hire-permanent'&&moduleId!=='hire-contract'){setError('فەرمانبەر بە ژمارەی تۆمارکراو نەدۆزرایەوە؛ تکایە ژمارە و کۆدی فەرمانگە بپشکنە.');setSaving(false);return}
-   const result=editing?await supabase.from('employee_movements').update(values).eq('id',editing):await supabase.from('employee_movements').insert(values)
-   failure=result.error
-  } else if(config){
-   values.form_data={...extra,...form}; if(moduleId==='responsibles'&&form.main_code){const d=departments.find(x=>String(x.main_code)===String(form.main_code));if(d)values.department_id=d.id} if(moduleId==='unpaid'){const emp=employees.find(x=>String(x.employee_no)===String(form.employee_no)||String(x.upn)===String(form.upn));if(emp)values.employee_id=emp.id;else {setError('فەرمانبەر بە ژمارە یان کۆدی UPN نەدۆزرایەوە.');setSaving(false);return} const unpaidPayload:Row={employee_id:values.employee_id,start_date:values.start_date,return_date:values.return_date,base_salary:values.base_salary,total_allowances:values.total_allowances,accounting_unit_name:values.accounting_unit_name,governorate:values.governorate,form_data:{...extra,...form}};const result=editing?await supabase.from(config.table as any).update(unpaidPayload).eq('id',editing):await supabase.from(config.table as any).insert(unpaidPayload);failure=result.error}else {const result=moduleId==='responsibles'?await supabase.from(config.table as any).upsert(values,{onConflict:'department_id'}):editing?await supabase.from(config.table as any).update(values).eq('id',editing):await supabase.from(config.table as any).insert(values);failure=result.error}
-   failure=result.error
   }
-  if(failure)setError('پاشەکەوتکردن سەرکەوتوو نەبوو: '+failure.message)
-  else{setMessage('زانیارییەکان بە سەرکەوتوویی پاشەکەوت کران.');startNew();await load()}
+  if(result?.error)setError('پاشەکەوتکردن سەرکەوتوو نەبوو: '+result.error.message)
+  else{setMessage('زانیارییەکان پاشەکەوت کران.');startNew();await load()}
   setSaving(false)
  }
- async function archiveRow(id:string){
-  if(!supabase||!confirm('دڵنیایت لە ناچالاککردن/سڕینەوەی ئەم تۆمارە؟'))return
-  const result=employeeType?await supabase.from('employees').update({status:'inactive'}).eq('id',id):isMovement?await supabase.from('employee_movements').delete().eq('id',id):await supabase.from(config!.table as any).delete().eq('id',id)
-  if(result.error)setError('ئەم کردارە ئەنجام نەدرا: '+result.error.message)
-  else{setMessage(employeeType?'تۆمارەکە ناچالاک کرا.':'تۆمارەکە سڕایەوە.');await load()}
- }
- const labelFor=(key:string,r:Row)=>key==='department_id'?departments.find(d=>d.id===r[key])?.department_name||'—':key==='employee_id'?employees.find(e=>e.id===r[key])?.full_name||'—':String(r[key]??'—')
- if(isEmployeeInfo||moduleId==='qr'||moduleId==='attachments')return <section className="panel data-module" dir="rtl">
-  <ModuleHeader title={title} onRefresh={load} />
-  {moduleId==='attachments'&&<div className="notice">بەپێی داواکاریی پێشووت، بارکردنی وێنە و PDF چالاک نەکراوە. ئەم بەشە تەنها زانیاریی پەیوەندیدار پیشان دەدات.</div>}
-  <div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان بە کۆدی سەرەکی یان ناوی فەرمانبەر"/></div>
-  {loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr><th>کۆدی سەرەکی</th><th>ناوی فەرمانبەر</th><th>فەرمانگە</th><th>بارکۆدی بایۆمەتری</th><th>UPN</th>{moduleId==='qr'&&<th>QR Token</th>}</tr></thead><tbody>{visible.map(r=><tr key={r.id}><td>{r.employee_no||'—'}</td><td>{r.full_name||'—'}</td><td>{departments.find(d=>d.id===r.department_id)?.department_name||'—'}</td><td>{r.biometric_code||'—'}</td><td>{r.upn||'—'}</td>{moduleId==='qr'&&<td>{r.qr_token||'QR تۆمار نەکراوە'}</td>}</tr>)}</tbody></table></div>}
-  {error&&<p className="error">{error}</p>}
- </section>
+ async function remove(id:string){if(!supabase||!confirm('دڵنیایت لە سڕینەوەی ئەم تۆمارە؟'))return;const q=employeeType?supabase.from('employees').update({status:'inactive'}).eq('id',id):isMovement?supabase.from('employee_movements').delete().eq('id',id):supabase.from(config!.table as any).delete().eq('id',id);const r=await q;if(r.error)setError(r.error.message);else await load()}
+ const display=(r:Row,k:string)=>{const x=r.form_data?.[k]??r[k];if(k==='department_id')return departments.find(d=>d.id===x)?.department_name||'—';if(k==='employee_id')return employees.find(d=>d.id===x)?.full_name||'—';return x??'—'}
+ if(isInfo)return <section className="panel data-module" dir="rtl"><ModuleHeader title={title} onRefresh={load}/><div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان بە ژمارە یان ناوی فەرمانبەر"/></div>{loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{['employee_no','full_name','department_id','biometric_code','upn'].map((k,i)=><th key={k}>{['ژمارە','ناوی چواری','ناوی فەرمانگە','کۆدی بایۆمێتری','کۆدی UPN'][i]}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r.id}>{['employee_no','full_name','department_id','biometric_code','upn'].map(k=><td key={k}>{display(r,k)}</td>)}</tr>)}</tbody></table></div>}{error&&<p className="error">{error}</p>}</section>
  return <section className="panel data-module" dir="rtl">
-  <ModuleHeader title={title} onRefresh={load} />
-  <div className="module-toolbar"><div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={employeeType?'گەڕان بە کۆدی سەرەکی یان ناوی فەرمانبەر':'گەڕان لە تۆمارەکان...'}/></div><button className="primary compact" onClick={startNew}><Plus size={15}/> تۆماری نوێ</button></div>
+  <ModuleHeader title={title} onRefresh={load}/>
+  <div className="module-toolbar"><div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان لە تۆمارەکان..."/></div><button className="primary compact" onClick={startNew}><Plus size={15}/> تۆماری نوێ</button></div>
   {error&&<p className="error">{error}</p>}{message&&<p className="success">{message}</p>}
-  {form && Object.keys(form).length>0&&<form className="record-form" onSubmit={save}>
-   <div className="form-heading"><h3>{editing?'دەستکاریکردنی تۆمار':'زیادکردنی تۆماری نوێ'}</h3><button type="button" className="icon-btn" onClick={()=>setForm({})}><X size={18}/></button></div>
-   <div className="record-grid">{dynamicFields.map(f=><label key={f.key} className={f.wide?'wide':''}><span>{f.label}{f.required?' *':''}</span>{f.type==='textarea'?<textarea value={form[f.key]||''} required={f.required} onChange={e=>setForm((v:Row)=>({...v,[f.key]:e.target.value}))}/>:f.type==='select'?<select value={form[f.key]||''} required={f.required} onChange={e=>setForm((v:Row)=>({...v,[f.key]:e.target.value}))}><option value="">هەڵبژێرە</option>{(f.key==='department_id'?departments.map(d=>({id:d.id,label:d.department_name+' - '+d.main_code})):f.key==='employee_id'?employees.map(x=>({id:x.id,label:x.employee_no+' - '+x.full_name})): (f.options||[]).map(x=>({id:x,label:x}))).map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select>:<input type={f.key==='upn'?'text':f.type||'text'} inputMode={f.key==='upn'?'numeric':undefined} maxLength={f.key==='upn'?13:undefined} pattern={f.key==='upn'?'[0-9]{13}':undefined} placeholder={f.key==='upn'?'13 ژمارەی لاتینی':f.type==='date'?'YYYY/MM/DD':undefined} value={form[f.key]||''} required={f.required} onChange={e=>setForm((v:Row)=>({...v,[f.key]:f.key==='upn'?e.target.value.replace(/[^0-9]/g,'').slice(0,13):e.target.value}))}/>}</label>)}</div>
+  {Object.keys(form).length>0&&<form className="record-form" onSubmit={save}><div className="form-heading"><h3>{editing?'دەستکاریکردنی تۆمار':'تۆماری نوێ'}</h3><button type="button" className="icon-btn" onClick={()=>setForm({})}><X size={18}/></button></div>
+   <div className="record-grid">{fields.map(field=><label key={field.key} className={field.wide?'wide':''}><span>{field.label}{field.required?' *':''}</span>
+    {field.type==='textarea'?<textarea value={form[field.key]||''} required={field.required} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>:field.type==='select'?<select value={form[field.key]||''} required={field.required} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}><option value="">هەڵبژێرە</option>{(field.options||[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:<input type={field.key==='upn'?'text':field.type||'text'} inputMode={field.key==='upn'?'numeric':undefined} maxLength={field.key==='upn'?13:undefined} placeholder={field.key==='upn'?'13 ژمارەی لاتینی':field.type==='date'?'YYYY/MM/DD':undefined} value={form[field.key]||''} required={field.required} onChange={e=>setForm((v:Row)=>({...v,[field.key]:field.key==='upn'?e.target.value.replace(/[^0-9]/g,'').slice(0,13):e.target.value}))}/>}</label>)}</div>
    <div className="form-actions"><button className="primary compact" disabled={saving}><Save size={15}/>{saving?'پاشەکەوت دەکرێت...':'پاشەکەوتکردن'}</button><button type="button" className="secondary" onClick={startNew}>پاککردنەوە</button></div>
   </form>}
-  <div className="data-table-wrap">{loading?<p className="muted">چاوەڕێ بکە...</p>:<table className="data-table"><thead><tr>{(employeeType?['employee_no','full_name','department_id','employment_date']:isMovement?['employee_id','movement_date','institution_name','order_number']:fields.map(f=>f.key)).map(k=><th key={k}>{fields.find(f=>f.key===k)?.label||({employee_no:'کۆدی سەرەکی',full_name:'ناوی فەرمانبەر',department_id:'فەرمانگە',employee_id:'فەرمانبەر',movement_date:'بەرواری گۆڕانکاری',institution_name:'ناوی دامەزراوە',order_number:'ژمارەی فەرمان'} as any)[k]||k}</th>)}<th>کردار</th></tr></thead><tbody>{visible.map(r=><tr key={r.id}>{(employeeType?['employee_no','full_name','department_id','employment_date']:isMovement?['employee_id','movement_date','institution_name','order_number']:fields.map(f=>f.key)).map(k=><td key={k}>{labelFor(k,r)}</td>)}<td><div className="row-actions"><button className="secondary" onClick={()=>editRow(r)}>دەستکاری</button><button className="danger-btn" onClick={()=>void archiveRow(r.id)}><Archive size={13}/></button></div></td></tr>)}</tbody></table>}</div>
+  <div className="data-table-wrap">{loading?<p className="muted">چاوەڕێ بکە...</p>:<table className="data-table"><thead><tr>{(employeeType?['employee_no','full_name','department_id','employment_date']:isMovement?['employee_id','movement_type','institution_name','effective_date']:fields.map(x=>x.key)).map(k=><th key={k}>{fields.find(x=>x.key===k)?.label||({employee_no:'ژمارە',full_name:'ناوی چواری',department_id:'ناوی فەرمانگە',employee_id:'فەرمانبەر',movement_type:'جۆری گۆڕانکاری',effective_date:'بەروار'} as any)[k]||k}</th>)}<th>کردار</th></tr></thead><tbody>{visible.map(r=><tr key={r.id}>{(employeeType?['employee_no','full_name','department_id','employment_date']:isMovement?['employee_id','movement_type','institution_name','effective_date']:fields.map(x=>x.key)).map(k=><td key={k}>{display(r,k)}</td>)}<td><div className="row-actions"><button className="secondary" onClick={()=>editRow(r)}>دەستکاری</button><button className="danger-btn" onClick={()=>void remove(r.id)}><Archive size={13}/></button></div></td></tr>)}</tbody></table>}</div>
   {!loading&&visible.length===0&&<p className="muted empty-result">هیچ تۆمارێک نەدۆزرایەوە.</p>}
  </section>
 }
