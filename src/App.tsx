@@ -8,21 +8,23 @@ const sections = [
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
-  { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکان' },
-  { id: 'add-contract', title: 'زیادبوونی فەرمانبەرانی گرێبەست', icon: Activity, group: 'گۆڕانکارییەکان' },
-  { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکان' },
-  { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکان' },
-  { id: 'hire-permanent', title: 'دامەزراندنی فەرمانبەری هەمیشەیی', icon: BadgeCheck, group: 'گۆڕانکارییەکان' },
-  { id: 'hire-contract', title: 'دامەزراندنی فەرمانبەری گرێبەست', icon: BadgeCheck, group: 'گۆڕانکارییەکان' },
-  { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکان' },
-  { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکان' },
-  { id: 'departments', title: 'کۆدی دامەزراوە', icon: Building2, group: 'بەڕێوەبردن' },
-  { id: 'responsibles', title: 'لێپرسراوی فەرمانگە', icon: UserCog, group: 'بەڕێوەبردن' },
-  { id: 'unpaid', title: 'مۆڵەتی بێ مووچە', icon: CalendarDays, group: 'بەڕێوەبردن' },
-  { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'زانیاری و ڕاپۆرت' },
-  { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'زانیاری و ڕاپۆرت' },
-  { id: 'salary', title: 'مووچە و پلە و قۆناغ', icon: Banknote, group: 'زانیاری و ڕاپۆرت' },
-  { id: 'addresses', title: 'ناونیشانی فەرمانبەرێتی', icon: BookOpen, group: 'زانیاری و ڕاپۆرت' },
+  { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'add-contract', title: 'زیادبوونی فەرمانبەرانی گرێبەست', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'hire-permanent', title: 'دامەزراندنی فەرمانبەری هەمیشەیی', icon: BadgeCheck, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'hire-contract', title: 'دامەزراندنی فەرمانبەری گرێبەست', icon: BadgeCheck, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'departments', title: 'کۆدی دامەزراوە و زانیاری فەرمانگەکان', icon: Building2, group: 'بەڕێوەبردنی دامەزراوەکان' },
+  { id: 'responsibles', title: 'لێپرسراوی فەرمانگە', icon: UserCog, group: 'بەڕێوەبردنی دامەزراوەکان' },
+  { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'salary', title: 'مووچە و پلە و قۆناغ', icon: Banknote, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'unpaid', title: 'مۆڵەتی بێ مووچە', icon: CalendarDays, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'addresses', title: 'ناونیشانی فەرمانبەرێتی بە کوردی و عەرەبی', icon: BookOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'attachments', title: 'هاوپێچ و بەڵگەنامەکانی فەرمانبەران', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'qr', title: 'کۆدی QR و بارکۆدی فەرمانبەران', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
 const digits = (s: string) => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 type User = { id?: string; email?: string; user_metadata?: { username?: string } }
@@ -79,7 +81,7 @@ export default function App() {
   if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
   if (!user) return <main className="login-wrap"><section className="login-card"><div className="brand-mark"><ShieldCheck size={34}/></div><p className="eyebrow">بەخێربێیت بۆ</p><h1>سیستەمی میلاكات</h1><p className="muted">سیستەمێکی سەربەخۆ بۆ بەڕێوەبردنی زانیاری فەرمانبەران و دامەزراوەکان</p><form onSubmit={login}><label>ناوی بەکارهێنەر</label><input type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" required/><label>وشەی نهێنی</label><div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" required/><button className="password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div><button className="primary full" type="submit">چوونەژوورەوە</button>{loginError && <p className="error">{loginError}</p>}</form><div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div></section></main>
   const selected = sections.find(s => s.id === page)
-  const grouped = ['فەرمانبەران','گۆڕانکارییەکان','بەڕێوەبردن','زانیاری و ڕاپۆرت']
+  const grouped = ['فەرمانبەران','گۆڕانکارییەکانی فەرمانبەران','بەڕێوەبردنی دامەزراوەکان','زانیاری و خزمەتگوزارییەکان']
   return <div className="app-shell" onChangeCapture={event=>{const target=event.target as HTMLInputElement;if(target instanceof HTMLInputElement && (target.type==='number' || target.inputMode==='numeric' || target.dataset.numeric==='true')) target.value=target.value.replace(/[٠-٩۰-۹]/g,d=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d)%10))}}>
     <aside className={sidebarOpen?'sidebar open':'sidebar'}><div className="side-brand"><div className="brand-mark small"><ShieldCheck size={23}/></div><div><b>سیستەمی میلاكات</b><small>بەڕێوەبردنی میلاكات</small></div><button className="icon-btn mobile-close" onClick={()=>setSidebarOpen(false)}><X/></button></div><button className={'nav-item '+(page==='dashboard'?'active':'')} onClick={()=>{setPage('dashboard');setSidebarOpen(false)}}><LayoutDashboard size={18}/> پوختەی گشتی</button>{grouped.map(g=><div className="nav-group" key={g}><p>{g}</p>{filtered.filter(s=>s.group===g).map(s=><button key={s.id} className={'nav-item '+(page===s.id?'active':'')} onClick={()=>{setPage(s.id);setSidebarOpen(false)}}><s.icon size={17}/><span>{s.title}</span></button>)}</div>)}<div className="side-bottom">{isSystemAdmin && <button className={'nav-item '+(page==='users'?'active':'')} onClick={()=>setPage('users')}><Users size={18}/> بەکارهێنەران و مۆڵەتەکان</button>}<button className="nav-item" onClick={()=>setPage('settings')}><Settings size={18}/> ڕێکخستنەکان</button><button className="nav-item logout" onClick={logout}><LogOut size={18}/> چوونەدەرەوە</button></div></aside>
     {sidebarOpen && <div className="scrim" onClick={()=>setSidebarOpen(false)} />}
