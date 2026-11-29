@@ -27,7 +27,7 @@ const sections = [
   { id: 'attachments', title: 'هاوپێچ و بەڵگەنامەکانی فەرمانبەران', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'qr', title: 'کۆدی QR و بارکۆدی فەرمانبەران', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
-const digits = (s: string) => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 type User = { id?: string; email?: string; user_metadata?: { username?: string } }
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
