@@ -80,7 +80,40 @@ export default function App() {
     setPasswordSaving(false)
   }
   if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
-  if (!user) return <main className="login-wrap"><section className="login-card"><div className="brand-mark"><ShieldCheck size={34}/></div><p className="eyebrow">بەخێربێیت بۆ</p><h1>سیستەمی میلاكات</h1><p className="muted">سیستەمێکی سەربەخۆ بۆ بەڕێوەبردنی زانیاری فەرمانبەران و دامەزراوەکان</p><form onSubmit={login}><label>ناوی بەکارهێنەر</label><input type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" required/><label>وشەی نهێنی</label><div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" required/><button className="password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div><button className="primary full" type="submit">چوونەژوورەوە</button>{loginError && <p className="error">{loginError}</p>}</form><div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div></section></main>
+  if (!user) return <main className="login-wrap" dir="rtl">
+    <section className="login-card">
+      <header className="login-institution">
+        <div className="login-emblem-wrap">
+          <img className="login-emblem" src="https://gov.krd/media/2893/krg_logo_2480x2056.png" alt="لۆگۆی حکومەتی هەرێمی کوردستان" />
+        </div>
+        <div className="login-institution-text">
+          <p>حکومەتی هەرێمی کوردستان - عێراق</p>
+          <p>سەرۆکایەتی ئەنجومەنی وەزیران</p>
+          <p>وەزارەتی شارەوانی و گەشتوگوزار</p>
+          <p>بەڕێوەبەرایەتی گشتی ئاو و ئاوەڕۆ</p>
+          <p className="directorate-name">بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</p>
+          <h1>سیستەمی میلاكات</h1>
+        </div>
+      </header>
+      <div className="login-divider"><span></span></div>
+      <div className="login-form-area">
+        <div className="login-form-heading">
+          <div className="login-lock-mark"><ShieldCheck size={22}/></div>
+          <h2>چوونەژوورەوە</h2>
+          <p>بۆ بەردەوامبوون، زانیاری هەژمارەکەت بنووسە.</p>
+        </div>
+        <form onSubmit={login}>
+          <label>ناوی بەکارهێنەر</label>
+          <input type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+          <label>وشەی نهێنی</label>
+          <div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+          <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
+          {loginError && <p className="error login-error">{loginError}</p>}
+        </form>
+        <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
+      </div>
+    </section>
+  </main>
   const selected = sections.find(s => s.id === page)
   const grouped = ['فەرمانبەران','گۆڕانکارییەکانی فەرمانبەران','بەڕێوەبردنی دامەزراوەکان','زانیاری و خزمەتگوزارییەکان']
   return <div className="app-shell" onChangeCapture={event=>{const target=event.target as HTMLInputElement;if(target instanceof HTMLInputElement && (target.type==='number' || target.inputMode==='numeric' || target.dataset.numeric==='true')) target.value=target.value.replace(/[٠-٩۰-۹]/g,d=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d)%10))}}>
