@@ -7,7 +7,7 @@ type Field = { key:string; label:string; type?:'text'|'date'|'number'|'select'|'
 type Row = Record<string, any>
 const employeeBase:Field[] = [
  {key:'employee_no',label:'کۆدی سەرەکی',required:true},
- {key:'department_id',label:'فەرمانگە',type:'select',options:[]},
+ {key:'department_id',label:'فەرمانگە',type:'select',options:[],required:true},
  {key:'full_name',label:'ناوی چواری',required:true},
  {key:'gender',label:'ڕەگەز',type:'select',options:['نێر','مێ']},
  {key:'date_of_birth',label:'بەرواری لەدایکبوون',type:'date'},
@@ -16,6 +16,8 @@ const employeeBase:Field[] = [
  {key:'certificate_year',label:'ساڵی بڕوانامە'},
  {key:'employee_address',label:'ناونیشانی فەرمانبەر'},
  {key:'residence_address',label:'ناونیشانی نیشتەجێبوون'},
+ {key:'institution_name',label:'ناوی دامەزراوە'},
+ {key:'milak_type',label:'جۆری میلاک'},
  {key:'employment_date',label:'بەرواری دامەزراندن',type:'date'},
  {key:'salary_amount',label:'مووچە بە دینار',type:'number'},
  {key:'biometric_code',label:'کۆدی بایۆمەتری'},
@@ -55,8 +57,8 @@ const movementFields:Field[] = [
 ]
 const otherConfigs:Record<string,{table:string;fields:Field[];title:string}> = {
  departments:{table:'departments',title:'زانیاری فەرمانگە',fields:[
-  {key:'main_code',label:'کۆدی سەرەکی',required:true},{key:'governorate',label:'پارێزگا'},
-  {key:'district',label:'قەزا'},{key:'department_name',label:'ناوی فەرمانگە',required:true}
+  {key:'main_code',label:'کۆدی سەرەکی',required:true},{key:'governorate',label:'پارێزگا',required:true},
+  {key:'district',label:'قەزا',required:true},{key:'department_name',label:'ناوی فەرمانگە',required:true}
  ]},
  responsibles:{table:'department_responsibles',title:'لێپرسراوی فەرمانگە',fields:[
   {key:'department_id',label:'فەرمانگە',type:'select',options:[],required:true},{key:'responsible_name',label:'ناوی لێپرسراو',required:true},
@@ -147,7 +149,7 @@ export default function ModulePage({moduleId}:{moduleId:string}) {
   for(const f of fields){const v=form[f.key];if(v!==''&&v!==undefined&&v!==null)values[f.key]=f.type==='number'?Number(v):v}
   let failure:any=null
   if(employeeType){
-   values.employment_type=employeeTypeCode;values.status='active'
+   values.employment_type=employeeTypeCode;values.status='active';values.first_name=String(values.full_name||'').trim().split(/\\s+/)[0]||''
    let result:any
    if(editing) result=await supabase.from('employees').update(values).eq('id',editing).select('id').single()
    else result=await supabase.from('employees').insert(values).select('id').single()
@@ -157,7 +159,7 @@ export default function ModulePage({moduleId}:{moduleId:string}) {
     const detail:Row={employee_id:id}
     for(const f of details[employeeType]||[]){const v=form[f.key];if(v!==''&&v!==undefined)detail[f.key]=f.type==='number'?Number(v):v}
     const childTable=employeeType==='permanent'?'permanent_employee_details':employeeType==='contract'?'contract_employee_details':'daily_wage_employee_details'
-    const child=await supabase.from(childTable as any).upsert(detail,{onConflict:'employee_id'})
+    const child=editing?await supabase.from(childTable as any).update(detail).eq('employee_id',id):await supabase.from(childTable as any).insert(detail)
     failure=child.error
    }
   } else if(isMovement){
@@ -165,7 +167,7 @@ export default function ModulePage({moduleId}:{moduleId:string}) {
    const result=editing?await supabase.from('employee_movements').update(values).eq('id',editing):await supabase.from('employee_movements').insert(values)
    failure=result.error
   } else if(config){
-   const result=editing?await supabase.from(config.table as any).update(values).eq('id',editing):await supabase.from(config.table as any).insert(values)
+   const result=moduleId==='responsibles'?await supabase.from(config.table as any).upsert(values,{onConflict:'department_id'}):editing?await supabase.from(config.table as any).update(values).eq('id',editing):await supabase.from(config.table as any).insert(values)
    failure=result.error
   }
   if(failure)setError('پاشەکەوتکردن سەرکەوتوو نەبوو: '+failure.message)
