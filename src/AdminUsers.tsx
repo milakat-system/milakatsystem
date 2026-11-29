@@ -97,7 +97,7 @@ export default function AdminUsers() {
     {error && <p className="error">{error}</p>}
     <form className="create-user-form" onSubmit={createUser}>
       <div><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ناوی بەکارهێنەر و ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
-      <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="username" minLength={3} maxLength={40} pattern="[^\\s]+" required /></label>
+      <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="username" minLength={3} maxLength={40} required /></label>
       <label><span>وشەی نهێنی سەرەتایی (لانیکەم ١٢ پیت)</span><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={12} required /></label>
       <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
     </form>
