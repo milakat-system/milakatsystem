@@ -46,8 +46,8 @@ export default function App() {
     let active = true
     async function checkRole() {
       if (!supabase || !user?.id) { if (active) setIsSystemAdmin(false); return }
-      const { data, error } = await supabase.schema('app_private').from('user_roles').select('role_code').eq('user_id', user.id).maybeSingle()
-      if (active) setIsSystemAdmin(!error && data?.role_code === 'system_admin')
+      const { data, error } = await supabase.rpc('milakat_is_system_admin')
+      if (active) setIsSystemAdmin(!error && data === true)
     }
     void checkRole()
     return () => { active = false }
