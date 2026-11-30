@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build for the /-/ project URL
-        run: npm run build -- --base=/-/
+        run: npm run build -- --base=/milakatsystem/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
