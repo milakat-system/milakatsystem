@@ -106,7 +106,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   e.preventDefault();if(!supabase)return
   if(form.upn&&!/^[0-9]{13}$/.test(String(form.upn))){setError('کۆدی UPN دەبێت تەنها لە 13 ژمارەی لاتینی پێکبێت.');return}
   setSaving(true);setError('');setMessage('')
-  const data:Row={};for(const field of fields){const v=form[field.key];if(v!==''&&v!==undefined&&v!==null)data[field.key]=field.type==='number'?Number(v):field.type==='date'?String(v).replace(/\\//g,'-'):v}
+  const data:Row={};for(const field of fields){const v=form[field.key];if(v!==''&&v!==undefined&&v!==null)data[field.key]=field.type==='number'?Number(v):field.type==='date'?String(v).split('/').join('-'):v}
   const payload:Row={form_data:data}
   let result:any
   if(isPermanentInfo){
