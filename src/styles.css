@@ -222,3 +222,19 @@ footer{color:#91a8ba}
 .icon-btn{color:#b8ccda}
 .icon-btn:hover{background:#1b3b51;color:#fff}
 @media(max-width:760px){.sidebar{box-shadow:-15px 0 45px #0009}.scrim{background:#020b14c9}}
+
+
+/* Public account registration on the Milakat sign-in screen */
+.register-open-button,.register-submit-button,.register-back-button{
+ width:100%;border-radius:10px;padding:13px 16px;font:inherit;font-size:12px;font-weight:800;
+ transition:transform .16s,filter .16s,box-shadow .16s
+}
+.register-open-button{margin-top:13px;border:1px solid #7db6df;background:linear-gradient(110deg,#174c73,#287eae);color:#fff;box-shadow:0 7px 18px #06152255}
+.register-open-button:hover,.register-submit-button:hover,.register-back-button:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.register-form{display:flex;flex-direction:column;gap:0}
+.register-form input{direction:rtl;text-align:right}
+.register-form .password-field input{direction:ltr;text-align:left}
+.register-submit-button{margin-top:19px;border:1px solid #e6cb8a;background:linear-gradient(110deg,#b38d4c,#e0c37c);color:#152c40;box-shadow:0 8px 20px #020b143d}
+.register-submit-button:disabled{opacity:.65;cursor:wait;transform:none}
+.register-back-button{margin-top:10px;border:1px solid #7796ad;background:linear-gradient(110deg,#263f55,#395a73);color:#f2f6fa}
+.register-success{margin:13px 0 0;padding:10px 12px;border:1px solid #397d65;background:#174b3c55;color:#c8f4df;border-radius:9px;font-size:11px;line-height:1.8;text-align:center}
