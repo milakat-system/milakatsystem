@@ -59,8 +59,6 @@ export default function App() {
   const registerUsernameRef = useRef<HTMLInputElement>(null)
   const registerPasswordRef = useRef<HTMLInputElement>(null)
   const registerPasswordAgainRef = useRef<HTMLInputElement>(null)
-  function registerPasswordRefocus() { requestAnimationFrame(() => registerPasswordRef.current?.focus()) }
-  function registerPasswordAgainRefocus() { requestAnimationFrame(() => registerPasswordAgainRef.current?.focus()) }
   const [isSystemAdmin, setIsSystemAdmin] = useState(false)
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
