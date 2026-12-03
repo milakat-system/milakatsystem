@@ -46,6 +46,21 @@ export default function App() {
   const [passwordSaving, setPasswordSaving] = useState(false)
   const [passwordMessage, setPasswordMessage] = useState('')
   const [passwordError, setPasswordError] = useState('')
+  const [authView, setAuthView] = useState<'login' | 'register'>('login')
+  const [registerUsername, setRegisterUsername] = useState('')
+  const [registerDisplayName, setRegisterDisplayName] = useState('')
+  const [registerPassword, setRegisterPassword] = useState('')
+  const [registerPasswordAgain, setRegisterPasswordAgain] = useState('')
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false)
+  const [showRegisterPasswordAgain, setShowRegisterPasswordAgain] = useState(false)
+  const [registerBusy, setRegisterBusy] = useState(false)
+  const [registerError, setRegisterError] = useState('')
+  const [registerMessage, setRegisterMessage] = useState('')
+  const registerUsernameRef = useRef<HTMLInputElement>(null)
+  const registerPasswordRef = useRef<HTMLInputElement>(null)
+  const registerPasswordAgainRef = useRef<HTMLInputElement>(null)
+  function registerPasswordRefocus() { requestAnimationFrame(() => registerPasswordRef.current?.focus()) }
+  function registerPasswordAgainRefocus() { requestAnimationFrame(() => registerPasswordAgainRef.current?.focus()) }
   const [isSystemAdmin, setIsSystemAdmin] = useState(false)
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
@@ -66,6 +81,12 @@ export default function App() {
   useEffect(() => {
     if (!loading && !user) usernameInputRef.current?.focus()
   }, [loading, user])
+  useEffect(() => {
+    if (!loading && !user) {
+      if (authView === 'register') registerUsernameRef.current?.focus()
+      else usernameInputRef.current?.focus()
+    }
+  }, [loading, user, authView])
   const filtered = useMemo(() => sections.filter(s => s.title.includes(query.trim())), [query])
   async function login(e: FormEvent) {
     e.preventDefault(); setLoginError('')
@@ -73,6 +94,31 @@ export default function App() {
     const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username, password } })
     if (error || data?.error || !data?.session) setLoginError(data?.error || 'چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
+  }
+  async function registerAccount(e: FormEvent) {
+    e.preventDefault()
+    setRegisterError('')
+    setRegisterMessage('')
+    if (!supabase) { setRegisterError('پەیوەندی بە داتابەیس ئامادە نییە.'); return }
+    if (registerPassword !== registerPasswordAgain) { setRegisterError('دووبارەکردنەوەی وشەی نهێنی لەگەڵ وشەی نهێنی یەک ناگرێتەوە.'); return }
+    setRegisterBusy(true)
+    const { data, error } = await supabase.functions.invoke('milakat-public-register', {
+      body: { username: registerUsername.trim(), display_name: registerDisplayName.trim(), password: registerPassword }
+    })
+    if (error || data?.error) setRegisterError(data?.error || 'دروستکردنی هەژمار سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
+    else {
+      setRegisterMessage(data?.message || 'هەژمارەکەت بە سەرکەوتوویی دروست کرا. ئێستا دەتوانیت بچیتەژوورەوە.')
+      setUsername(registerUsername.trim())
+      setPassword('')
+      setRegisterUsername('')
+      setRegisterDisplayName('')
+      setRegisterPassword('')
+      setRegisterPasswordAgain('')
+      setShowRegisterPassword(false)
+      setShowRegisterPasswordAgain(false)
+      setAuthView('login')
+    }
+    setRegisterBusy(false)
   }
   async function logout() { await supabase?.auth.signOut(); setPage('dashboard') }
   async function changePassword(e: FormEvent) {
@@ -102,20 +148,44 @@ export default function App() {
       </header>
       <div className="login-divider"><span></span></div>
       <div className="login-form-area">
-        <div className="login-form-heading">
-          <div className="login-lock-mark"><ShieldCheck size={22}/></div>
-          <h2>چوونەژوورەوە</h2>
-          <p>بۆ بەردەوامبوون، زانیاری هەژمارەکەت بنووسە.</p>
-        </div>
-        <form onSubmit={login}>
-          <label>ناوی بەکارهێنەر</label>
-          <input ref={usernameInputRef} autoFocus type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
-          <label>وشەی نهێنی</label>
-          <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
-          <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
-          {loginError && <p className="error login-error">{loginError}</p>}
-        </form>
-        <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
+        {authView === 'login' ? <>
+          <div className="login-form-heading">
+            <div className="login-lock-mark"><ShieldCheck size={22}/></div>
+            <h2>چوونەژوورەوە</h2>
+            <p>بۆ بەردەوامبوون، زانیاری هەژمارەکەت بنووسە.</p>
+          </div>
+          <form onSubmit={login}>
+            <label>ناوی بەکارهێنەر</label>
+            <input ref={usernameInputRef} type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <label>وشەی نهێنی</label>
+            <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+            <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
+            {loginError && <p className="error login-error">{loginError}</p>}
+          </form>
+          {registerMessage && <p className="register-success">{registerMessage}</p>}
+          <button className="register-open-button" type="button" onClick={()=>{setAuthView('register');setRegisterError('');setRegisterMessage('')}}>دروستکردنی هەژمار</button>
+          <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
+        </> : <>
+          <div className="login-form-heading">
+            <div className="login-lock-mark"><UserCog size={22}/></div>
+            <h2>دروستکردنی هەژمار</h2>
+            <p>بۆ دروستکردنی هەژماری نوێ، هەموو خانەکان پڕبکەرەوە.</p>
+          </div>
+          <form onSubmit={registerAccount} className="register-form">
+            <label>1. ناوی بەکارهێنەر</label>
+            <input ref={registerUsernameRef} type="text" value={registerUsername} onChange={e=>setRegisterUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" minLength={3} maxLength={40} required/>
+            <label>2. ناوی خوازراو</label>
+            <input type="text" value={registerDisplayName} onChange={e=>setRegisterDisplayName(e.target.value)} placeholder="ناوی خوازراو" autoComplete="name" maxLength={100} required/>
+            <label>3. وشەی نهێنی</label>
+            <div className="password-field"><input ref={registerPasswordRef} dir="ltr" style={{textAlign:"left"}} type={showRegisterPassword ? "text" : "password"} value={registerPassword} onChange={e=>setRegisterPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowRegisterPassword(v=>!v);registerPasswordRef.current?.focus()}} aria-label={showRegisterPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showRegisterPassword ? "شاردنەوە" : "نیشاندان"}>{showRegisterPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+            <label>4. دووبارەی وشەی نهێنی</label>
+            <div className="password-field"><input ref={registerPasswordAgainRef} dir="ltr" style={{textAlign:"left"}} type={showRegisterPasswordAgain ? "text" : "password"} value={registerPasswordAgain} onChange={e=>setRegisterPasswordAgain(e.target.value)} placeholder="دووبارەی وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowRegisterPasswordAgain(v=>!v);registerPasswordAgainRef.current?.focus()}} aria-label={showRegisterPasswordAgain ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showRegisterPasswordAgain ? "شاردنەوە" : "نیشاندان"}>{showRegisterPasswordAgain ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+            {registerError && <p className="error login-error">{registerError}</p>}
+            <button className="register-submit-button" type="submit" disabled={registerBusy}>{registerBusy ? 'هەژمار دروست دەکرێت...' : 'دروستکردنی هەژمار'}</button>
+            <button className="register-back-button" type="button" onClick={()=>{setAuthView('login');setRegisterError('');setRegisterMessage('')}}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
+          </form>
+          <div className="login-foot">هەژماری نوێ بە ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</div>
+        </>}
       </div>
     </section>
   </main>
