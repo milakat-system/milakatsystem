@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+const arabicDigits=(value:string|number)=>String(value??'').replace(/[0-9]/g,ch=>'٠١٢٣٤٥٦٧٨٩'[Number(ch)])
+
 import { Activity, Database, HardDrive, RefreshCw, Files, Layers3, X, AlertTriangle } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -14,7 +16,7 @@ function QuotaSignal({used,quota}:{used:number;quota:number}) {
   const percent=quota>0?Math.min(100,(used/quota)*100):0
   const color=percent>=95?'critical':percent>=75?'high':percent>=50?'medium':percent>=25?'low':'safe'
   return <div className="quota-signal">
-    <div className="quota-signal-head"><span>بەکارهاتوو لە سنووری پلانی ئێستا</span><strong className={'quota-percent '+color}>{percent.toFixed(1)}٪</strong></div>
+    <div className="quota-signal-head"><span>بەکارهاتوو لە سنووری پلانی ئێستا</span><strong className={'quota-percent '+color}>{arabicDigits(percent.toFixed(1))}٪</strong></div>
     <div className="quota-track" role="progressbar" aria-label="بەکارهێنانی قەبارەی داتابەیس" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Number(percent.toFixed(1))}>
       <div className={'quota-fill '+color} style={{width:percent+'%'}}/>
       {[25,50,75,95].map(mark=><i key={mark} className="quota-mark" style={{left:mark+'%'}}/>)}
@@ -56,7 +58,7 @@ export default function StorageMonitorPage() {
         <div className="storage-alert-icon"><AlertTriangle size={30}/></div>
         <h2 id="storage-alert-title">سەرپەرشتیاری میلاكات</h2>
         <p>ئاگاداربە! قەبارەی گشتی داتابەیسەكە لە لێواری پڕ بونە و پێویستە چارەسەری بكەیت.</p>
-        <small>ئاستی بەکارهێنان: {databasePercent.toFixed(1)}٪ لە 100٪</small>
+        <small>ئاستی بەکارهێنان: {arabicDigits(databasePercent.toFixed(1))}٪ لە 100٪</small>
         <button className="storage-alert-confirm" onClick={()=>setAlertOpen(false)}>باشە</button>
       </section>
     </div>}
