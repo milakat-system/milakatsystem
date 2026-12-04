@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+const arabicDigits=(value:string|number)=>String(value??'').replace(/[0-9]/g,ch=>'٠١٢٣٤٥٦٧٨٩'[Number(ch)])
+
 import { AlertTriangle, Database, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -20,6 +22,6 @@ export default function DashboardDataGauge(){
   </div>
   <div className="dashboard-data-gauge-meta"><span>قەبارەی بەکارهاتوو: <b>{bytes===null?'—':formatBytes(bytes)}</b></span><span>سنووری پلانی Free: <b>{formatBytes(QUOTA)}</b></span></div>
  </section>
- {alertOpen&&<div className="storage-alert-backdrop" role="presentation"><section className="storage-alert" role="alertdialog" aria-modal="true" aria-labelledby="dashboard-storage-alert-title"><button className="storage-alert-close" onClick={()=>setAlertOpen(false)} aria-label="داخستن"><X size={20}/></button><div className="storage-alert-icon"><AlertTriangle size={30}/></div><h2 id="dashboard-storage-alert-title">سەرپەرشتیاری میلاكات</h2><p>ئاگاداربە! قەبارەی گشتی داتابەیسەكە لە لێواری پڕ بونە و پێویستە چارەسەری بكەیت.</p><small>ئاستی بەکارهێنان: {percent.toFixed(1)}٪ لە 100٪</small><button className="storage-alert-confirm" onClick={()=>setAlertOpen(false)}>باشە</button></section></div>}
+ {alertOpen&&<div className="storage-alert-backdrop" role="presentation"><section className="storage-alert" role="alertdialog" aria-modal="true" aria-labelledby="dashboard-storage-alert-title"><button className="storage-alert-close" onClick={()=>setAlertOpen(false)} aria-label="داخستن"><X size={20}/></button><div className="storage-alert-icon"><AlertTriangle size={30}/></div><h2 id="dashboard-storage-alert-title">سەرپەرشتیاری میلاكات</h2><p>ئاگاداربە! قەبارەی گشتی داتابەیسەكە لە لێواری پڕ بونە و پێویستە چارەسەری بكەیت.</p><small>ئاستی بەکارهێنان: {arabicDigits(percent.toFixed(1))}٪ لە 100٪</small><button className="storage-alert-confirm" onClick={()=>setAlertOpen(false)}>باشە</button></section></div>}
  </>
 }
