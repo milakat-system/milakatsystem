@@ -24,15 +24,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Install dependencies
         run: npm install
-      - name: Build for the /-/ project URL
-        run: npm run build -- --base=/milakatsystem/
+      - name: Build for GitHub Pages
+        env:
+          VITE_SUPABASE_URL: https://sidpokdtoxqmqgkamkdh.supabase.co
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$VITE_SUPABASE_ANON_KEY" || (echo "Missing VITE_SUPABASE_ANON_KEY repository secret" && exit 1)
+          npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-
   deploy:
     environment:
       name: github-pages
