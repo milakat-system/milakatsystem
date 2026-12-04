@@ -34,7 +34,7 @@ const sections = [
   { id: 'storage-monitor', title: 'چاودێری قەبارەی داتا و شوێنی پاشەکەوتکردن', icon: Database, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
 const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
-const arabicDigits = (s: string) => String(s)
+const arabicDigits = (s: string) => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 
 type User = { id?: string; email?: string; user_metadata?: { username?: string } }
 export default function App() {
