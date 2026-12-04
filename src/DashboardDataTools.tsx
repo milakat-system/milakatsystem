@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+const arabicDigits=(value:string|number)=>String(value??'').replace(/[0-9]/g,ch=>'٠١٢٣٤٥٦٧٨٩'[Number(ch)])
+
 import { Download, Upload, Trash2, ShieldAlert, Database } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -111,7 +113,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
         const { error: uploadError } = await supabase.storage.from(cfg.bucket).upload(item.path, base64ToBlob(item.base64, item.content_type), { upsert: true, contentType: item.content_type || 'application/octet-stream' })
         if (uploadError) throw uploadError
       }
-      setMessage(`گەڕاندنەوەی باکەئەپی ${cfg.label} تەواو بوو. ژمارەی فەرمانبەران: ${employees.length}`)
+      setMessage(`گەڕاندنەوەی باکەئەپی ${cfg.label} تەواو بوو. ژمارەی فەرمانبەران: ${arabicDigits(employees.length)}`)
     } catch (e: any) { setError(e?.message || 'گەڕاندنەوەی باکەئەپی JSON سەرکەوتوو نەبوو.') }
     finally { setBusy(''); if (kind === 'permanent' && permanentFile.current) permanentFile.current.value = ''; if (kind === 'contract' && contractFile.current) contractFile.current.value = '' }
   }
@@ -149,7 +151,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
       }
       const { error: infoError } = await supabase.from(cfg.infoTable).delete().not('id', 'is', null)
       if (infoError) throw infoError
-      setMessage(`سڕینەوەی زانیاری ${cfg.label} تەواو بوو. ژمارەی فەرمانبەرە سڕاوەکان: ${ids.length}`)
+      setMessage(`سڕینەوەی زانیاری ${cfg.label} تەواو بوو. ژمارەی فەرمانبەرە سڕاوەکان: ${arabicDigits(ids.length)}`)
       setDeleteKind(null); setConfirmation('')
     } catch (e: any) { setError(e?.message || 'سڕینەوەی گشتی تەواو نەبوو. تکایە داتاکان بپشکنە.') }
     finally { setBusy('') }
