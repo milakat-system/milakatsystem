@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+const arabicDigits=(value:string|number)=>String(value??'').replace(/[0-9]/g,ch=>'٠١٢٣٤٥٦٧٨٩'[Number(ch)])
+
 import { Eye, EyeOff } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { supabase } from './lib/supabase'
