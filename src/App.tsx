@@ -96,11 +96,8 @@ export default function App() {
       if (node.nodeType === Node.ELEMENT_NODE) {
         const element = node as HTMLElement
         if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
-        const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
-        fields.forEach(field => {
-          if (field instanceof HTMLInputElement && field.type !== 'password') field.value = arabicDigits(field.value)
-          if (field instanceof HTMLTextAreaElement) field.value = arabicDigits(field.value)
-        })
+        // Keep editable fields exactly as the user types them. Both Arabic-Indic and Western digits are accepted.
+        // Only visible text and descriptive attributes are localized below.
         for (const attr of ['placeholder','title','aria-label','alt']) {
           const value = element.getAttribute(attr)
           if (value && /[0-9]/.test(value)) element.setAttribute(attr, arabicDigits(value))
